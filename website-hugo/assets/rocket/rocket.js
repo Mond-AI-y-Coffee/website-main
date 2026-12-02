@@ -227,8 +227,51 @@
     const key = open ? open.dataset.nav : { 'speak-teaser': 'speak' }[whereAmI()] || whereAmI();
     dock.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === key ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
   }
-  dockBtn.addEventListener('click', () => { forced = dock.classList.contains('is-min'); forcedAt = scroller(); markNav(); if (!forced) dock.classList.add('is-min'); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') forced = false; });
+  /* the menu: the patch opens a panel with search on top and nine places laid out like a number pad */
+  const menu = document.getElementById('menu'), menuQ = document.getElementById('menu-q'), menuHits = document.getElementById('menu-hits'),
+    menuKeys = document.getElementById('menu-keys'), scrim = document.getElementById('menu-scrim'), coarse = matchMedia('(pointer: coarse)');
+  let pool = null;
+  function setMenu(on) {
+    if (on === !menu.hidden) return;
+    menu.hidden = scrim.hidden = !on; dock.classList.toggle('has-menu', on); dockBtn.setAttribute('aria-expanded', on);
+    if (on) { markNav(); menuQ.value = ''; search(); loadSite(); (coarse.matches ? menu : menuQ).focus({ preventScroll: true }); }   // no keyboard on a phone until the field is tapped
+    else if (menu.contains(document.activeElement)) dockBtn.focus({ preventScroll: true });
+  }
+  function search() {
+    const q = menuQ.value.trim().toLowerCase();
+    menuHits.hidden = !q; menuKeys.hidden = !!q;
+    if (!q) return;
+    if (!SITE) { menuHits.innerHTML = '<p>Looking…</p>'; loadSite().then(search); return; }
+    pool ||= [
+      ...[...menuKeys.children].map(el => ({ t: el.lastChild.textContent.trim(), sub: 'page', u: el.getAttribute('href'), el })),
+      ...SITE.mondays.map(m => ({ t: m.t, sub: [m.s, m.w].filter(Boolean).join(' · '), u: m.u, more: m.u })),
+      ...SITE.people.map(m => ({ t: m.n, sub: m.w, u: m.u })),
+    ].map(x => ({ ...x, hay: [x.t, x.sub, x.more].join(' ').toLowerCase() }));
+    const words = q.split(/\s+/), hits = pool.filter(x => words.every(w => x.hay.includes(w)))
+      .sort((a, b) => b.t.toLowerCase().startsWith(q) - a.t.toLowerCase().startsWith(q)).slice(0, 7);
+    menuHits.textContent = '';
+    if (!hits.length) { const p = document.createElement('p'); p.textContent = 'Nothing by that name. The star map shows everything.'; menuHits.append(p); return; }
+    for (const x of hits) {
+      const a = document.createElement(x.u ? 'a' : 'button'), b = document.createElement('b'), s = document.createElement('span');
+      if (x.u) a.href = x.u; else { a.type = 'button'; a.dataset.map = ''; a.className = 'linkish'; }
+      b.textContent = x.t; s.textContent = x.sub; a.append(b, s); menuHits.append(a);
+    }
+  }
+  menuQ.addEventListener('input', search);
+  dockBtn.addEventListener('click', () => setMenu(menu.hidden));
+  document.addEventListener('click', e => {      // a choice closes the menu, and so does a click anywhere else
+    if (!menu.hidden && (e.target.closest('#menu a, #menu [data-map]') || !e.target.closest('#menu, #dock-toggle'))) setMenu(false);
+  }, true);
+  addEventListener('popstate', () => setMenu(false));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { forced = false; if (!menu.hidden) { e.preventDefault(); setMenu(false); } return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || mapEl.open) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if (menu.hidden) { if (!typing && /^[mM/]$/.test(e.key)) { e.preventDefault(); setMenu(true); } return; }
+    if (/^[1-9]$/.test(e.key) && !menuQ.value) { const t = menuKeys.querySelector(`[data-key="${e.key}"]`); if (t) { e.preventDefault(); t.click(); } return; }   // a number jumps, until you start typing
+    if (e.key === 'Enter' && e.target === menuQ) { const a = menuHits.querySelector('a, button'); if (a) { e.preventDefault(); a.click(); } return; }
+    if (e.key.length === 1 && e.key !== ' ' && !typing) menuQ.focus();    // any letter starts the search
+  });
   markNav();
 
   /* ── the star map: the launch pad at the bottom centre, every page a star ── */
@@ -357,10 +400,10 @@
       shake.style.setProperty('--sx', ((Math.random() - .5) * amp).toFixed(1) + 'px');
       shake.style.setProperty('--sy', ((Math.random() - .5) * amp).toFixed(1) + 'px');
       shake.style.setProperty('--rot', ((Math.random() - .5) * amp * .5).toFixed(2) + 'deg');
-      /* the launch pad is open at the pad and folds into its icon once you leave */
+      /* the ground under the patch is there at the pad and drops away once you leave */
       if (forced && Math.abs(s - forcedAt) > 60) forced = false;
-      const wantOpen = forced || (state.dir === 'up' && p < .02 && !open);
-      if (wantOpen === dock.classList.contains('is-min')) { dock.classList.toggle('is-min', !wantOpen); dockBtn.setAttribute('aria-expanded', wantOpen); }
+      const wantOpen = state.dir === 'up' && p < .02 && !open;       // the ground shows only at the pad
+      if (wantOpen === dock.classList.contains('is-min')) dock.classList.toggle('is-min', !wantOpen);
       const label = boost > .3 ? 'whoosh' : open ? 'side trip' : state.dir === 'up' ? NOTES.find(n => p < n[0])[1] : (Math.abs(v) > 60 ? 'whoosh' : 'hovering');
       if (note.textContent !== label) note.textContent = label;
     }

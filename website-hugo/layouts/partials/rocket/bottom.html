@@ -2,19 +2,27 @@
 {{- $home := partial "rocket/url.html" site.Home -}}
 {{- $u := dict -}}
 {{- range slice "speak" "about" "faq" "get-involved" "members" "notes" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
+{{- $latest := index (where site.RegularPages "Section" "notes").ByDate.Reverse 0 -}}
 <nav class="dock" id="dock" aria-label="Site">
-  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="true" aria-controls="dock-links" aria-label="Menu">
+  <div class="menu-scrim" id="menu-scrim" hidden></div>
+  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu (press M)">
     <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
   </button>
-  <div class="dock__links" id="dock-links">
-    <a href="{{ $home }}#pad" data-nav="pad">Launch pad</a>
-    <a href="{{ $home }}#mondays" data-nav="mondays">Mondays</a>
-    <a href="{{ index $u "/speak" }}" data-nav="speak">Speak</a>
-    <a href="{{ index $u "/members" }}" data-nav="members">People</a>
-    <a href="{{ index $u "/about" }}" data-nav="about">About</a>
-    <a href="{{ index $u "/get-involved" }}" data-nav="get-involved">Get involved</a>
-    <a href="{{ index $u "/faq" }}" data-nav="faq">FAQ</a>
-    <button type="button" data-map>Star map</button>
+  {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key). */}}
+  <div class="menu" id="menu" role="dialog" aria-label="Menu" tabindex="-1" hidden>
+    <input class="menu__q" id="menu-q" type="search" placeholder="Find a Monday or a person" aria-label="Find a Monday or a person" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <div class="menu__hits" id="menu-hits" aria-live="polite" hidden></div>
+    <div class="menu__keys" id="menu-keys">
+      <a href="{{ index $u "/faq" }}" data-nav="faq" data-key="7"><kbd>7</kbd>FAQ</a>
+      <button type="button" data-map data-key="8"><kbd>8</kbd>Star map</button>
+      {{ with $latest }}<a href="{{ partial "rocket/url.html" . }}" data-key="9"><kbd>9</kbd>{{ if .Date.After now }}Next{{ else }}Latest{{ end }} Monday</a>{{ end }}
+      <a href="{{ index $u "/members" }}" data-nav="members" data-key="4"><kbd>4</kbd>People</a>
+      <a href="{{ index $u "/about" }}" data-nav="about" data-key="5"><kbd>5</kbd>About</a>
+      <a href="{{ index $u "/get-involved" }}" data-nav="get-involved" data-key="6"><kbd>6</kbd>Get involved</a>
+      <a href="{{ $home }}#pad" data-nav="pad" data-key="1"><kbd>1</kbd>Launch pad</a>
+      <a href="{{ $home }}#mondays" data-nav="mondays" data-key="2"><kbd>2</kbd>Mondays</a>
+      <a href="{{ index $u "/speak" }}" data-nav="speak" data-key="3"><kbd>3</kbd>Speak</a>
+    </div>
   </div>
 </nav>
 
