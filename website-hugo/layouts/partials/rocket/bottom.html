@@ -4,7 +4,7 @@
 {{- range slice "speak" "about" "faq" "get-involved" "members" "notes" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
 <nav class="dock" id="dock" aria-label="Site">
   <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="true" aria-controls="dock-links" aria-label="Menu">
-    <span aria-hidden="true">(ai)</span>
+    <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
   </button>
   <div class="dock__links" id="dock-links">
     <a href="{{ $home }}#pad" data-nav="pad">Launch pad</a>
