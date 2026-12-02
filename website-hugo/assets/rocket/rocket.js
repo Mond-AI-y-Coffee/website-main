@@ -214,8 +214,8 @@
     const rw = rocket.offsetWidth, rh = rw * 1.8, right = parseFloat(getComputedStyle(rocket).right) || 0;
     const room = innerHeight - dockH;
     padScale = Math.max(1, Math.min(phone.matches ? 2 : 1.7, room * (phone.matches ? .36 : .76) / rh, innerWidth * (phone.matches ? .42 : .3) / rw));
-    const cupW = rw * padScale, towerW = cupW * .84;
-    padDx = phone.matches ? -((innerWidth - cupW - towerW) / 2 - right) : 0;       // centre cup + tower together
+    const cupW = rw * padScale, towerW = 0;                                     // no tower yet; it was cupW * .84
+    padDx = phone.matches ? -((innerWidth - cupW - towerW) / 2 - right) : 0;       // centre the cup (and the tower, when there is one)
     root.style.setProperty('--ps', padScale.toFixed(3));
     root.style.setProperty('--cup-right', (right - padDx).toFixed(1) + 'px');
     root.style.setProperty('--cup-h', (rh * padScale).toFixed(1) + 'px');

@@ -66,14 +66,9 @@ p { margin: 0; max-width: 34rem; }
 .dir-up .pad { justify-content: flex-end; }
 .dir-up .pad .inner { padding-bottom: calc(var(--ground) + clamp(2rem, 7vh, 4rem)); }
 
-/* ── the launch tower: Adam's pencil scaffolding, standing on the ground line beside the cup.
-   It belongs to the pad, so it stays behind when the rocket leaves. */
-.scene { position: absolute; left: 0; right: 0; bottom: var(--ground); height: 0; z-index: 0; pointer-events: none; display: none; }
-.dir-up .scene { display: block; }
-.tower { position: absolute; display: block; height: auto; max-width: none; bottom: -6px; width: calc(var(--rw) * var(--ps, 1) * .86);
-  right: calc(var(--cup-right, 60px) + var(--rw) * var(--ps, 1) * .84); }
 /* On the pad the cup stands large (--ps, set by the script from the screen size) and the text keeps clear of it.
-   Wide screens: cup and tower on the right, text beside them. Phones: cup and tower bottom-centre, text above. */
+   Wide screens: cup on the right, text beside it. Phones: cup bottom-centre, text above.
+   A launch tower will stand beside the cup once one is built; towerW in the script reserves its room. */
 .dir-up .pad .inner { max-width: none; margin-left: 0; padding-top: clamp(1.5rem, 6vh, 4rem); padding-left: max(var(--gutter-l), min(8vw, 160px)); padding-right: var(--pad-reserve, calc(var(--gutter-r) + var(--lane))); }
 @media (max-width: 700px) {
   .dir-up .pad .inner { padding-left: var(--gutter-l); padding-right: var(--gutter-r); padding-bottom: calc(var(--ground) + var(--cup-h, 200px) + 2.6rem); }
