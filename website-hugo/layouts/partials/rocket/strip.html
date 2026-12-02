@@ -1,0 +1,14 @@
+{{/* A hand-written page body from the live site, with the live site's chrome taken out and its
+     links pointed at /new/. Takes html and home. */}}
+{{ $h := string .html }}
+{{ $h = replaceRE `(?s)<figure\b.*?</figure>` "" $h }}
+{{ $h = replaceRE `(?s)<script\b.*?</script>` "" $h }}
+{{ $h = replaceRE `(?s)<section aria-label="Community members">.*?</section>` "" $h }}
+{{ $h = replaceRE `<hr[^>]*>|<div class="about-clearfix"></div>` "" $h }}
+{{ $h = replaceRE `class="prompt-block[^"]*"` `data-keep="prompt"` $h }}
+{{ $h = replaceRE `\s(class|aria-label)="[^"]*"` "" $h }}
+{{ $h = replaceRE `data-keep="prompt"` `class="prompt"` $h }}
+{{ $h = replaceRE `<(div|section)>` `<$1 class="stack">` $h }}
+{{ $h = replaceRE `href="/(about|faq|get-involved|speak|members|notes)/"` (printf `href="%s$1/"` .home) $h }}
+{{ $h = replaceRE `href="/"` (printf `href="%s"` .home) $h }}
+{{ return ($h | safeHTML) }}

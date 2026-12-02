@@ -1,0 +1,24 @@
+{{/* What happened on one Monday: a notes page plus the pre-reads presented that day.
+     Returns title, who (member pages), paths (their paths), plain (names as text), kind, projects. */}}
+{{ $day := .Date.Format "2006-01-02" }}
+{{ $projects := sort (where (where site.RegularPages "Section" "projects") ".Params.presentation_date" $day) "Params.presentation_time" "asc" }}
+{{ $who := slice }}{{ $paths := slice }}{{ $spoken := slice }}{{ $titles := slice }}{{ $kind := "" }}
+{{ $slugs := slice }}
+{{ range $i, $p := $projects }}
+  {{ if not $i }}{{ $kind = $p.Params.project_type | default "" }}{{ end }}
+  {{ $titles = $titles | append $p.Title }}
+  {{ range $p.Params.members }}{{ $slugs = $slugs | append . }}{{ end }}
+  {{ range $p.Params.speakers }}{{ if not (in $spoken .) }}{{ $spoken = $spoken | append . }}{{ end }}{{ end }}
+{{ end }}
+{{ range .Params.members }}{{ $slugs = $slugs | append . }}{{ end }}
+{{ range .Params.speakers }}{{ if not (in $spoken .) }}{{ $spoken = $spoken | append . }}{{ end }}{{ end }}
+{{ range $slugs }}
+  {{ with site.GetPage (printf "/members/%s" .) }}{{ if not (in $paths .Path) }}{{ $paths = $paths | append .Path }}{{ $who = $who | append . }}{{ end }}{{ end }}
+{{ end }}
+{{ $title := delimit $titles " & " }}
+{{ if not $title }}{{ $title = .Title | default "Meeting notes" }}{{ end }}
+{{ $names := slice }}{{ range $who }}{{ $names = $names | append .Title }}{{ end }}
+{{ $plain := delimit $names ", " }}
+{{ if not $plain }}{{ $plain = delimit $spoken ", " }}{{ end }}
+{{ if not $plain }}{{ if eq $kind "pass_the_aux" }}{{ $plain = "Open session" }}{{ else if eq $kind "holiday" }}{{ $plain = "No meeting" }}{{ end }}{{ end }}
+{{ return (dict "title" $title "who" $who "paths" $paths "plain" $plain "kind" $kind "projects" $projects) }}

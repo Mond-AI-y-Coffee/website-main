@@ -1,0 +1,25 @@
+{{ define "branch" }}
+{{ $m := partialCached "rocket/monday.html" . .Path }}
+{{ $by := slice }}
+{{ range $m.who }}{{ $by = $by | append (printf `<a href="%s">%s →</a>` (partial "rocket/url.html" .) (htmlEscape .Title)) }}{{ end }}
+{{ $byline := delimit $by ", " }}{{ if not $byline }}{{ $byline = htmlEscape $m.plain }}{{ end }}
+{{ $ctx := dict "page" . "from" "mondays" "nav" "mondays" "short" (.Date.Format "Jan 2") "kicker" (.Date.Format "Monday, January 2, 2006") "title" $m.title "byline" $byline }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ $any := false }}
+      {{ if partial "has-recap.html" . }}{{ $any = true }}
+      <section class="stack">
+        <p class="hand kicker">from the day</p>
+        {{ .Content | replaceRE `<h[1-6][^>]*>\s*Meeting Notes\s*</h[1-6]>` "" | safeHTML }}
+      </section>
+      {{ end }}
+      {{ range $m.projects }}{{ if .Content }}{{ $any = true }}
+      {{ $prefix := printf "%s-" .File.ContentBaseName }}
+      <section class="stack" id="{{ .File.ContentBaseName }}">
+        <p class="hand kicker">{{ if eq .Params.project_type "pass_the_aux" }}the invitation{{ else if eq .Params.project_type "holiday" }}no meeting{{ else }}the pre-read{{ end }}</p>
+        {{ if gt (len $m.projects) 1 }}<h2>{{ .Title }}</h2>{{ end }}
+        {{ .Content | replaceRE `id="([^"]+)"` (printf `id="%s${1}"` $prefix) | replaceRE `href="#([^"]+)"` (printf `href="#%s${1}"` $prefix) | safeHTML }}
+      </section>
+      {{ end }}{{ end }}
+      {{ if not $any }}<section class="stack"><p>Nothing was written up for this Monday.</p></section>{{ end }}
+{{ partial "rocket/close.html" $ctx }}
+{{ end }}

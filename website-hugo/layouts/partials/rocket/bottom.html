@@ -1,0 +1,44 @@
+{{/* The bottom of every /new/ page: the menu, the star map, the rocket and the script. */}}
+{{- $home := partial "rocket/url.html" site.Home -}}
+{{- $u := dict -}}
+{{- range slice "speak" "about" "faq" "get-involved" "members" "notes" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
+<nav class="dock" id="dock" aria-label="Site">
+  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="true" aria-controls="dock-links" aria-label="Menu">
+    <span aria-hidden="true">(ai)</span>
+  </button>
+  <div class="dock__links" id="dock-links">
+    <a href="{{ $home }}#pad" data-nav="pad">Launch pad</a>
+    <a href="{{ $home }}#mondays" data-nav="mondays">Mondays</a>
+    <a href="{{ index $u "/speak" }}" data-nav="speak">Speak</a>
+    <a href="{{ index $u "/members" }}" data-nav="members">People</a>
+    <a href="{{ index $u "/about" }}" data-nav="about">About</a>
+    <a href="{{ index $u "/get-involved" }}" data-nav="get-involved">Get involved</a>
+    <a href="{{ index $u "/faq" }}" data-nav="faq">FAQ</a>
+    <button type="button" data-map>Star map</button>
+  </div>
+</nav>
+
+<dialog class="map" id="map" aria-label="Star map of the whole site">
+  <div class="space" id="space">
+    <div class="stars" data-n="170"></div>
+    <div class="chart" id="chart"></div>
+    <p class="hand map__title">star map</p>
+    <div class="pick" id="pick" aria-live="polite"></div>
+  </div>
+  <button type="button" class="map__close" id="map-close" autofocus>close ✕</button>
+</dialog>
+
+<div class="rocket" id="rocket" aria-hidden="true">
+  <div class="rocket__turn"><div class="rocket__shake">
+    <div class="flames" id="flames">
+      <img src="{{ $home }}img/flame-left.webp" alt="">
+      <img src="{{ $home }}img/flame-right.webp" alt="">
+    </div>
+    <img class="rocket__body" src="{{ $home }}img/rocket-body.webp" width="600" height="1080" alt="">
+    <span class="rocket__note" id="note">on the pad</span>
+  </div></div>
+</div>
+
+{{ with resources.Get "rocket/rocket.js" | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
+</body>
+</html>

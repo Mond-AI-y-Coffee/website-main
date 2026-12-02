@@ -1,0 +1,26 @@
+{{ define "branch" }}
+{{ $what := partial "rocket/what.html" . }}
+{{ $ctx := dict "page" . "from" "about" "nav" "members" "short" .Title "kicker" "people" "title" .Title "byline" (htmlEscape $what) }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ with .Content }}<section class="stack">{{ . }}</section>{{ end }}
+      {{ $mine := slice }}
+      {{ range (where site.RegularPages "Section" "notes").ByDate.Reverse }}
+        {{ if in (partialCached "rocket/monday.html" . .Path).paths $.Path }}{{ $mine = $mine | append . }}{{ end }}
+      {{ end }}
+      {{ with $mine }}
+      <section class="stack">
+        <p class="hand kicker">Mondays</p>
+        <ul>
+          {{ range . }}<li><a href="{{ partial "rocket/url.html" . }}">{{ .Date.Format "Jan 2, 2006" }}: {{ (partialCached "rocket/monday.html" . .Path).title }} →</a></li>{{ end }}
+        </ul>
+      </section>
+      {{ end }}
+      {{ if or .Params.linkedin .Params.github .Params.website }}
+      <section class="stack"><p class="nav">
+        {{ with .Params.linkedin }}<a href="{{ . }}" target="_blank" rel="noopener">LinkedIn ↗</a>{{ end }}
+        {{ with .Params.github }}<a href="{{ . }}" target="_blank" rel="noopener">GitHub ↗</a>{{ end }}
+        {{ with .Params.website }}<a href="{{ . }}" target="_blank" rel="noopener">Website ↗</a>{{ end }}
+      </p></section>
+      {{ end }}
+{{ partial "rocket/close.html" $ctx }}
+{{ end }}

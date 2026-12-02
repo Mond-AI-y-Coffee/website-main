@@ -1,0 +1,3 @@
+{{/* A person's role and company on one line. */}}
+{{ $parts := slice }}{{ with .Params.role }}{{ $parts = $parts | append . }}{{ end }}{{ with .Params.company }}{{ $parts = $parts | append . }}{{ end }}
+{{ return (delimit $parts " · ") }}

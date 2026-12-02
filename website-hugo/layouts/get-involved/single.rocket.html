@@ -1,0 +1,7 @@
+{{/* The words are the live page's own: layouts/partials/pages/get-involved.html. */}}
+{{ define "branch" }}
+{{ $ctx := dict "page" . "from" "pad" "nav" "get-involved" "short" "Get involved" "kicker" "get involved" "title" "Come on Monday." }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ partial "rocket/strip.html" (dict "html" (partial "pages/get-involved.html" .) "home" (partial "rocket/url.html" site.Home)) }}
+{{ partial "rocket/close.html" $ctx }}
+{{ end }}

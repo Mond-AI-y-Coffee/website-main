@@ -1,0 +1,12 @@
+{{/* Any page without a layout of its own: today that is a pre-read (content/projects). */}}
+{{ define "branch" }}
+{{ $by := slice }}
+{{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $by = $by | append (printf `<a href="%s">%s →</a>` (partial "rocket/url.html" .) (htmlEscape .Title)) }}{{ end }}{{ end }}
+{{ $ctx := dict "page" . "from" "mondays" "nav" "mondays" "short" .Title "kicker" (cond (eq .Section "projects") "pre-read" .Section) "title" .Title "byline" (delimit $by ", ") }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ with .Params.presentation_date }}{{ with site.GetPage (printf "/notes/%s" .) }}
+      <p class="nav"><a href="{{ partial "rocket/url.html" . }}">Presented {{ .Date.Format "Monday, January 2, 2006" }} →</a></p>
+      {{ end }}{{ end }}
+      <section class="stack">{{ .Content }}</section>
+{{ partial "rocket/close.html" $ctx }}
+{{ end }}

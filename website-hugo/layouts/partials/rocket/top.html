@@ -1,0 +1,24 @@
+{{/* The top of every /new/ page. Takes page, title, canonical (the live page this is a copy of), trunk (true on the home page). */}}
+{{- $home := partial "rocket/url.html" site.Home -}}
+<!doctype html>
+<html lang="en" data-side="right" data-base="{{ $home }}" data-home-title="{{ site.Title }}"{{ if not .trunk }} class="away no-anim"{{ end }}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ .title }}</title>
+<meta name="description" content="{{ .page.Description | default site.Params.description }}">
+{{/* A test copy: keep it out of search and point at the real page. */}}
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="{{ .canonical }}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/cooper-black?display=swap" rel="stylesheet">
+{{ with resources.Get "rocket/rocket.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+</svg>
+

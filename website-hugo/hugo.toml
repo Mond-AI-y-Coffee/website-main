@@ -16,3 +16,40 @@ disableKinds  = ["taxonomy", "term"]
 
 [markup.goldmark.renderer]
   unsafe = true
+
+# ── The cup-rocket redesign, built beside the live site while it is a test ──────────────
+# Every page gets a second copy under /new/ from the same content, drawn by the
+# *.rocket.html layouts. Nothing on the live site links to it. To retire the test, delete
+# this block, the *.rocket.* layouts, layouts/partials/rocket, assets/rocket and static/new.
+[outputFormats.rocket]
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "new"
+  isHTML         = true
+  notAlternative = true
+
+[outputFormats.rocketdata]          # /new/site.json: every page, for the star map
+  mediaType      = "application/json"
+  baseName       = "site"
+  path           = "new"
+  notAlternative = true
+
+# The two list pages. Hugo puts an output format's path *after* a section's own
+# (/members/new/), so these are extra outputs of the home page, which lands them right.
+[outputFormats.rocketpeople]        # /new/members/
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "new/members"
+  isHTML         = true
+  notAlternative = true
+
+[outputFormats.rocketmondays]       # /new/notes/
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "new/notes"
+  isHTML         = true
+  notAlternative = true
+
+[outputs]
+  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays"]
+  page = ["html", "rocket"]

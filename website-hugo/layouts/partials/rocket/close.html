@@ -1,0 +1,6 @@
+{{ $home := partial "rocket/url.html" site.Home }}
+      <p class="fine"><a href="{{ .page.RelPermalink }}">This page on the current site ↗</a></p>
+      <a class="back hand" href="{{ $home }}#{{ .from }}">← back</a>
+    </div>
+  </div>
+</article>

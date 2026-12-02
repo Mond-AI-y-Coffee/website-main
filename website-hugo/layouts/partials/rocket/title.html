@@ -1,0 +1,5 @@
+{{/* The browser title of a /new/ page. */}}
+{{ $t := printf "%s · %s" .Title site.Title }}
+{{ if .IsHome }}{{ $t = site.Title }}
+{{ else if eq .Section "notes" }}{{ $t = printf "%s · %s · %s" (partialCached "rocket/monday.html" . .Path).title (.Date.Format "January 2, 2006") site.Title }}{{ end }}
+{{ return $t }}

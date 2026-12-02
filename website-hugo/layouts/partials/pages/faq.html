@@ -1,0 +1,10 @@
+  <section class="faq" aria-label="Frequently asked questions">
+    {{ range .Site.Data.faq }}
+    <details class="faq-item">
+      <summary class="faq-question">{{ .question }}</summary>
+      <p class="faq-answer">
+        {{ if .answer_link }}<a href="{{ .answer_link }}">{{ .answer }}</a>{{ else }}{{ .answer }}{{ end }}
+      </p>
+    </details>
+    {{ end }}
+  </section>

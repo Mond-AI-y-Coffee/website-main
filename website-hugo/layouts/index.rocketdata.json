@@ -1,0 +1,16 @@
+{{- /* Every page of the site, for the star map. Addresses are the /new/ ones. */ -}}
+{{- $mondays := slice -}}
+{{- range (where site.RegularPages "Section" "notes").ByDate.Reverse -}}
+  {{- $m := partialCached "rocket/monday.html" . .Path -}}
+  {{- $who := slice -}}{{- range $m.who -}}{{- $who = $who | append (partial "rocket/url.html" .) -}}{{- end -}}
+  {{- $mondays = $mondays | append (dict "u" (partial "rocket/url.html" .) "s" (.Date.Format "Jan 2") "t" $m.title "w" $m.plain "m" $who) -}}
+{{- end -}}
+{{- $people := slice -}}
+{{- range where (where site.RegularPages "Section" "members") "Title" "ne" "" -}}
+  {{- $people = $people | append (dict "u" (partial "rocket/url.html" .) "n" .Title "w" (partial "rocket/what.html" .)) -}}
+{{- end -}}
+{{- $places := dict -}}
+{{- range $id, $sub := dict "get-involved" "Come on Monday." "faq" "Before your first Monday." "about" "The best thinking happens over a good cup of coffee." "speak" "Bring a hard problem. Leave with three answers." "members" (printf "%d people who have shown their work." (len $people)) -}}
+  {{- with site.GetPage (printf "/%s" $id) -}}{{- $places = merge $places (dict (cond (eq $id "about") "about-page" $id) (dict "u" (partial "rocket/url.html" .) "sub" $sub)) -}}{{- end -}}
+{{- end -}}
+{{- dict "mondays" $mondays "people" $people "places" $places | jsonify -}}

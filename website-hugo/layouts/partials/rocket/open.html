@@ -1,0 +1,19 @@
+{{/* The top of a page that slides in from the right. Takes page, from (the section of the main
+     column it hangs off), short, nav (which menu item it belongs to), kicker, title, byline (HTML). */}}
+{{ $p := .page }}{{ $url := partial "rocket/url.html" $p }}{{ $home := partial "rocket/url.html" site.Home }}
+{{ $sky := index (slice "cassiopeia" "cygnus" "dipper" "orion") (mod (len $url) 4) }}
+{{ $id := printf "t-%s" (md5 $url) }}
+<article class="branch is-open" data-url="{{ $url }}" data-from="{{ .from }}" data-short="{{ .short }}" data-nav="{{ .nav }}" data-title="{{ .doctitle | default (partial "rocket/title.html" $p) }}" aria-labelledby="{{ $id }}">
+  <header class="branch__sky dark">
+    <div class="stars" data-n="70" data-sky="{{ $sky }}"></div>
+    <div class="inner stack">
+      <a class="back hand" href="{{ $home }}#{{ .from }}">← back</a>
+      <div class="skygap" aria-hidden="true"></div>
+      <p class="hand date">{{ .kicker }}</p>
+      <h1 id="{{ $id }}">{{ .title }}</h1>
+      {{ with .byline }}<p class="byline">{{ . | safeHTML }}</p>{{ end }}
+    </div>
+  </header>
+  <div class="branch__fade" aria-hidden="true"></div>
+  <div class="branch__paper">
+    <div class="inner prose stack">
