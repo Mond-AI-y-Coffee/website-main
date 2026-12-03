@@ -11,11 +11,16 @@
 <link rel="canonical" href="{{ .canonical }}">
 {{ partial "seo/head.html" . }}
 <link rel="icon" type="image/png" sizes="96x96" href="{{ partial "rocket/url.html" site.Home }}img/patch-icon.png">
+{{/* issue #31: nothing from another host holds up the first paint. The Google Fonts sheet loads without
+     blocking (it already swaps its fonts in), Cooper Black is declared in rocket.css, the cup (the largest
+     thing on the first screen) is asked for first, and our own CSS and script are minified. */}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.cdnfonts.com/css/cooper-black?display=swap" rel="stylesheet">
-{{ with resources.Get "rocket/rocket.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+<link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+<link rel="preload" as="image" href="{{ partial "rocket/url.html" site.Home }}img/rocket-body.webp" fetchpriority="high">
+{{ $fonts := "https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" -}}
+<link href="{{ $fonts }}" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="{{ $fonts }}" rel="stylesheet"></noscript>
+{{ with resources.Get "rocket/rocket.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

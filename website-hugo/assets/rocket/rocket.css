@@ -500,3 +500,17 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .branch[data-from="mondays"] .prose .comic-strip img { display: block; width: 100%; height: auto; }
 @media (max-width: 560px) { .branch[data-from="mondays"] .prose .comic-strip { grid-template-columns: 1fr; max-width: min(100%, 24rem); } }
 /* ── end of the photos block ── */
+
+/* ── Lighter and calmer (issue #31) ───────────────────────────────────────────────────────────
+   Cooper Black is declared here instead of through fonts.cdnfonts.com's stylesheet: that sheet was one
+   more render-blocking request to one more host, and it has no font-display, so headings stayed
+   invisible for up to three seconds while the font came in. Same font file, same local() first;
+   now the heading shows in the fallback at once and swaps when the font lands. */
+@font-face { font-family: 'Cooper Black'; font-style: normal; font-weight: 400; font-display: swap;
+  src: local('Cooper Black'), url('https://fonts.cdnfonts.com/s/14988/COOPBL.woff') format('woff'); }
+/* contrast: the pencil red on paper is 3.6:1, too faint for small text, so these use the pencil pressed
+   harder (--link, as the Mission Control outline does): the "→" after a Monday's title, the "Prompt"
+   label (under the large-text size on a phone), and the fine-print link, which was also faded to 75% */
+.log a b, .card__topic b, .prompt > span:first-child { color: var(--link); }
+.fine { opacity: 1; }
+/* ── end of the lighter-and-calmer block ── */
