@@ -7,10 +7,12 @@
          (layouts/partials/pages/, layouts/checkin/), not in their content file, so that file's commit
          date says nothing about the page. Hugo cannot read a layout's git date, so they carry no date
          rather than a wrong one.
-       Only main addresses are listed: the /new/ and /bh/ copies are other output formats of the same
-       pages and stay out, as before. */ -}}
+       Only main addresses are listed: the /bh/ copies are another output format of the same pages and
+       stay out, and the forwarding pages at the old /new/ addresses (issue #33) are not pages at all. */ -}}
 {{- /* /llms.txt is written from here (it needs a template that runs once per build): see assets/llms.txt */ -}}
 {{- with resources.Get "llms.txt" }}{{ $llms := resources.ExecuteAsTemplate "llms.txt" site.Home . }}{{ $llms.Publish }}{{ end -}}
+{{- /* and so are the forwarding pages at the old /new/ addresses (issue #33): see partials/forward/publish.html */ -}}
+{{- partial "forward/publish.html" . -}}
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">

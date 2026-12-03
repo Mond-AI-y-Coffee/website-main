@@ -1,0 +1,40 @@
+{{- /* Forwarding pages for the old /new/ addresses (issue #33). Until the swap the site's design was a test
+       copy under /new/, and those links were shared; GitHub Pages cannot send real redirects, so each old
+       address gets a tiny page that sends the browser on to the page's main address: a canonical to it, a
+       meta refresh, noindex, and one plain link for anyone whose browser does not follow the refresh.
+
+       The addresses come from scripts/new-addresses.txt, the list of every /new/ address as it stood on the
+       day of the swap (a fixed file now; check_addresses.py fails the build if one of its pages has no
+       forwarder here). Only pages are forwarded: its images and /new/site.json are left to answer 404.
+       /new-paper/, an older test link that forwarded to /new/, now forwards to the home page.
+       A target is found by asking Hugo for the page, so /new/about.html goes straight to /about/; a page
+       deleted since would still forward to its old main address (and land on the 404 page).
+
+       Written once per build from layouts/_default/sitemap.xml, like /llms.txt. Takes nothing. */ -}}
+{{- $from := slice "/new-paper/" -}}
+{{- range split (os.ReadFile "scripts/new-addresses.txt") "\n" -}}
+  {{- $a := trim . " \t\r" -}}
+  {{- if and (hasPrefix $a "/new/") (or (hasSuffix $a "/") (hasSuffix $a ".html")) -}}{{- $from = $from | append $a -}}{{- end -}}
+{{- end -}}
+{{- range $from -}}
+  {{- $main := cond (eq . "/new-paper/") "/" (strings.TrimPrefix "/new" .) -}}
+  {{- $key := strings.TrimSuffix "/" (strings.TrimSuffix ".html" $main) | default "/" -}}
+  {{- $to := $main -}}{{- $abs := absURL (strings.TrimPrefix "/" $main) -}}
+  {{- with site.GetPage $key -}}{{- $to = .RelPermalink -}}{{- $abs = .Permalink -}}{{- end -}}
+  {{- $file := cond (hasSuffix . "/") (printf "%sindex.html" .) . -}}
+  {{- $html := printf `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>%s</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="%s">
+<meta http-equiv="refresh" content="0; url=%s">
+</head>
+<body>
+<p>This page has moved: <a href="%s">%s</a></p>
+</body>
+</html>
+` (htmlEscape site.Title) (htmlEscape $abs) (htmlEscape $to) (htmlEscape $to) (htmlEscape $abs) -}}
+  {{- (resources.FromString (strings.TrimPrefix "/" $file) $html).Publish -}}
+{{- end -}}
