@@ -231,11 +231,37 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 /* the menu button is the flight patch (static/new/img/patch.webp); on a wide screen it stands a third above the ground line */
 .dock__icon { pointer-events: auto; flex: none; width: var(--patch); height: var(--patch); margin-top: calc(var(--patch) * -.34); padding: 0; display: block; cursor: pointer; background: none;
   border: 0; border-radius: 50%; transition: transform .2s;
-  filter: drop-shadow(1px 2px 1px rgba(var(--shade), .55)) drop-shadow(5px 7px 6px rgba(var(--shade), .3)); }   /* lying on the ground: tight, then soft */
+  --patch-shadow: drop-shadow(1px 2px 1px rgba(var(--shade), .55)) drop-shadow(5px 7px 6px rgba(var(--shade), .3)); filter: var(--patch-shadow); }   /* lying on the ground: tight, then soft */
 .dock__icon img { display: block; width: 100%; height: 100%; }
 /* in flight, with no ground under it, the patch pulls back so it covers less of the page */
 .dock.is-min .dock__icon { transform: scale(.72); transform-origin: 50% 100%; }
 .dock .dock__icon:hover, .dock.has-menu .dock__icon { transform: rotate(-8deg) scale(1.04); transform-origin: 50% 50%; }
+/* issue #23, "Mission Control": visitors did not see that the patch is the menu. On a wide screen at the pad it grows a
+   little, is circled in red pencil and has its name written under it in black marker, like the marks on the cup's
+   sleeve (pencil red on kraft is only 1.5:1; marker is 6.2:1). The name is inside the button, so it is clicked too.
+   All of it is done with transforms, so the dock keeps its height and the cup keeps its footing (the script reads
+   that height for the ground). It stands on the kraft between the two footer lines, so it needs a screen wide enough
+   for them to keep clear: below 1024px, and in flight or on a side trip (.is-min), the patch is as it was. */
+.dock__label, .dock__icon::before { display: none; }
+@media (min-width: 1024px) {
+  .dock { --pad-grow: 1.12; --pad-lift: 1.3rem; }   /* how much bigger at the pad, and how far it stands up to make room for its name */
+  .dock__icon { position: relative; filter: none; transition: transform .4s cubic-bezier(.5, 0, .2, 1); }   /* it shrinks away with the ground, at the ground's pace */
+  .dock__icon img { filter: var(--patch-shadow); transition: transform .2s; }   /* the patch casts the shadow; pencil and marker lie flat on the paper */
+  .dock:not(.is-min) .dock__icon, .dock:not(.is-min) .dock__icon:hover { transform: translateY(calc(-1 * var(--pad-lift))) scale(var(--pad-grow)); transform-origin: 50% 100%; }
+  /* at the pad the patch tips on its own, so the ring and the name stay put and readable */
+  .dock:not(.is-min) .dock__icon:hover img, .dock.has-menu:not(.is-min) .dock__icon img { transform: rotate(-8deg) scale(1.04); }
+  .dock__icon::before { content: ""; display: block; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+    border: 3px solid var(--link); filter: url(#rough); rotate: -14deg; }   /* the pencil pressed hard, so it shows on the kraft as well as the paper */
+  .dock__label { display: block; position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: -.05rem; white-space: nowrap;
+    font: 700 1.2rem/1 var(--hand); color: var(--marker); rotate: -2deg; }
+  .dock__icon::before, .dock__label { transition: opacity .25s, visibility 0s; }
+  .dock.is-min .dock__icon::before, .dock.is-min .dock__label { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+  /* focused, a marker ring between the patch and the pencil: the gold one blurs into the red and vanishes on kraft */
+  .dock:not(.is-min) .dock__icon:focus-visible { outline-color: var(--marker); }
+  /* the menu opens clear of the taller patch and its ring */
+  .dock:not(.is-min) .menu { bottom: calc(var(--patch) * var(--pad-grow) + var(--pad-lift) + 1.5rem + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - var(--patch) * var(--pad-grow) - var(--pad-lift) - 2.6rem); }
+}
 /* the one place the patch is shown large enough to read */
 .orbit .skygap { height: clamp(1.5rem, 5vh, 3.5rem); }   /* the patch takes the room the empty sky had, so the closing lines clear the menu button */
 .orbit__patch { display: block; width: min(64vw, 19rem); height: auto; margin: 0 0 1.2rem .3rem; rotate: -6deg; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
@@ -301,7 +327,7 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
   html { scroll-behavior: auto; }
   .page, .branch, .rocket__turn, .rocket__body, .rocket__note { transition: none !important; }
   .map[open] { animation: none; }
-  .dock::before, .dock__icon { transition: none !important; }
+  .dock::before, .dock__icon, .dock__icon img, .dock__icon::before, .dock__label { transition: none !important; }
   .menu { animation: none; }
   .btn, .prompt button, .pick a, .menu__keys a, .menu__keys button, .map__close { transition: none; }
 }

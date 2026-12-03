@@ -6,8 +6,11 @@
 <nav class="dock" id="dock" aria-label="Site">
   {{ partial "rocket/foot.html" "ground" }}
   <div class="menu-scrim" id="menu-scrim" hidden></div>
-  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu (press M)">
+  {{/* issue #23: on a wide screen at the pad the patch is circled in pencil and labelled "Mission Control", so it reads as
+       the way round the site. The name starts with the words on screen, so "click Mission Control" works by voice. */}}
+  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Mission Control menu" title="Mission Control: the menu (press M)">
     <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
+    <span class="dock__label" aria-hidden="true">Mission Control</span>
   </button>
   {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key). */}}
   <div class="menu" id="menu" role="dialog" aria-label="Menu" tabindex="-1" hidden>
