@@ -553,3 +553,43 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
 .dock:has(.menu:popover-open) .dock__icon img { transform: rotate(-8deg) scale(1.04); }
 @media (min-width: 1024px) { .dock:has(.menu:popover-open) .dock__chev { transform: translateY(-.2em) rotate(225deg); } }
 /* ── end of the issue #28 block ── */
+
+/* ── Page not found (issue #32): layouts/404.html, served by GitHub Pages at any missing address ──────
+   A page of its own, not a side trip: no dock, no script, no scroll scene. The words on the left (on a
+   phone, on top), the cup on the right tilted off a pencil-drawn flight line, the kraft ground along
+   the bottom. Everything is scoped to body.lost so no other page can pick it up. */
+.lost {
+  min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 30vw, 420px);
+  padding-bottom: var(--ground); position: relative; overflow: clip;
+}
+.lost__main {
+  align-self: center; display: flex; flex-direction: column; gap: 1.1rem; max-width: 40rem;
+  padding: clamp(2.5rem, 9vh, 6rem) var(--gutter-r) clamp(2.5rem, 9vh, 6rem) max(var(--gutter-l), min(8vw, 160px));
+}
+.lost__kicker { color: var(--pencil); transform: rotate(-2deg); transform-origin: left; }
+.lost h1 { font-size: clamp(2.3rem, 6vw, 4rem); }
+.lost__nav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+.lost__nav a { font-family: var(--display); font-size: 1.2rem; display: inline-block; padding: .25rem 0; }   /* tall enough to tap */
+.lost__when { font-size: .92rem; color: var(--muted); }
+.lost__sky { position: relative; min-height: 22rem; }
+.lost__path { position: absolute; left: 0; top: 18%; width: 70%; height: 82%; overflow: visible; }
+.lost__path path { fill: none; stroke: var(--pencil); stroke-width: 2.5; stroke-dasharray: 9 9; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .7; }
+.lost__cup {   /* the cup, off its line: up and away to the right, tilted, still (no flames: it is drifting) */
+  position: absolute; right: 18%; top: 6%; width: clamp(80px, 12vw, 170px); height: auto;
+  rotate: 28deg; filter: drop-shadow(6px 9px 10px rgba(var(--shade), .28)); animation: lost-drift 7s ease-in-out infinite alternate;
+}
+.lost__note { position: absolute; right: 8%; top: calc(6% + clamp(150px, 22vw, 320px)); color: var(--pencil); rotate: -6deg; }
+.lost__ground { position: absolute; left: -10px; right: -10px; bottom: 0; height: var(--ground);   /* not below the fold: body's overflow goes to the viewport, so it would scroll */
+  background: var(--kraft); border-top: 4px solid var(--marker); filter: url(#rough); }
+.lost::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--kraft); }   /* the rough filter frays the bottom edge too: a plain band under it */
+@keyframes lost-drift { to { translate: -10px 14px; rotate: 33deg; } }
+@media (prefers-reduced-motion: reduce) { .lost__cup { animation: none; } }
+@media (max-width: 700px) {   /* phone: words first, the cup in the space under them */
+  .lost { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .lost__main { padding: 2.5rem var(--gutter-r) 1rem var(--gutter-l); }
+  .lost__sky { min-height: 14rem; }
+  .lost__path { left: 10%; top: 52%; width: 51%; height: 48%; }   /* ends at the cup's base */
+  .lost__cup { right: 22%; top: 0; width: 82px; }
+  .lost__note { right: 6%; top: 8.5rem; }
+}
+/* ── end of the page-not-found block ── */

@@ -1,0 +1,38 @@
+{{- /* The sitemap (issue #32). Hugo's own, with one change: where "last changed" comes from.
+       enableGitInfo (hugo.toml) dates every page by its content file's last commit. Two kinds of page
+       need more than that:
+       - a list (the home page, /notes/, /members/, /projects/) changes when a page in it does, so it
+         takes the newest of its own date and its pages' dates;
+       - About, FAQ, Get involved, Speak, Brand and Check-in keep their words in a layout
+         (layouts/partials/pages/, layouts/checkin/), not in their content file, so that file's commit
+         date says nothing about the page. Hugo cannot read a layout's git date, so they carry no date
+         rather than a wrong one.
+       Only main addresses are listed: the /new/ and /bh/ copies are other output formats of the same
+       pages and stay out, as before. */ -}}
+{{- /* /llms.txt is written from here (it needs a template that runs once per build): see assets/llms.txt */ -}}
+{{- with resources.Get "llms.txt" }}{{ $llms := resources.ExecuteAsTemplate "llms.txt" site.Home . }}{{ $llms.Publish }}{{ end -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- range where .Pages "Sitemap.Disable" "ne" true }}
+    {{- if .Permalink }}
+    {{- $d := .Lastmod }}{{ $dated := true }}
+    {{- if .IsHome }}{{ range site.RegularPages }}{{ if .Lastmod.After $d }}{{ $d = .Lastmod }}{{ end }}{{ end }}
+    {{- else if .IsNode }}{{ range .RegularPages }}{{ if .Lastmod.After $d }}{{ $d = .Lastmod }}{{ end }}{{ end }}
+    {{- else if or (templates.Exists (printf "partials/pages/%s.html" .Type)) (eq .Type "checkin") }}{{ $dated = false }}
+    {{- end }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if and $dated (not $d.IsZero) }}
+    <lastmod>{{ safeHTML ($d.Format "2006-01-02T15:04:05-07:00") }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+  </url>
+    {{- end }}
+  {{- end }}
+</urlset>

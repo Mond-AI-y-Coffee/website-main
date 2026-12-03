@@ -10,6 +10,7 @@
 # after a build to ADD them. --update never removes a line. To drop an address on purpose,
 # delete its line by hand in the same commit that removes the page.
 /
+/404.html
 /CNAME
 /about.html
 /about/

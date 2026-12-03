@@ -1,0 +1,53 @@
+{{/* Page not found (issue #32). Hugo writes this to /404.html and GitHub Pages serves it, with status 404,
+     for every missing address at any depth (/nope/, /notes/nope/deeper/), so every URL here is root-absolute.
+     It is the rocket look without the rocket machinery: paper, the kraft ground, the cup drawn still and
+     tilted off its line, a pencil note. No script and no menu, so it works the same with JavaScript off.
+     The links go to the MAIN addresses (/notes/, not /new/notes/): right before and after the swap (#33).
+     Styles: the "page not found" block at the end of assets/rocket/rocket.css. */}}
+{{- $img := printf "%simg/" (partial "rocket/url.html" site.Home) -}}
+{{- $u := dict -}}
+{{- range $k := slice "notes" "members" "projects" "about" "get-involved" -}}{{ with site.GetPage (printf "/%s" $k) }}{{ $u = merge $u (dict $k .RelPermalink) }}{{ end }}{{- end -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found · {{ site.Title }}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="There is no page at this address. Find the Mondays, the people and the pre-reads from here.">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ $img }}patch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/cooper-black?display=swap" rel="stylesheet">
+{{ with resources.Get "rocket/rocket.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+</head>
+<body class="lost">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+</svg>
+<main class="lost__main">
+  <p class="hand lost__kicker">404 · page not found</p>
+  <h1>This page isn’t here.</h1>
+  <p>The cup drifted off course: there is nothing at this address. The page may have moved, or the link may have a typo.</p>
+  <p>Community is rocket fuel. Here is where to find it:</p>
+  <nav aria-label="Places on the site">
+    <ul class="lost__nav">
+      <li><a href="{{ site.Home.RelPermalink }}">Home</a></li>
+      <li><a href="{{ index $u "notes" }}">Mondays</a></li>
+      <li><a href="{{ index $u "members" }}">People</a></li>
+      <li><a href="{{ index $u "projects" }}">Pre-reads</a></li>
+      <li><a href="{{ index $u "about" }}">About</a></li>
+      <li><a href="{{ index $u "get-involved" }}">Get involved</a></li>
+    </ul>
+  </nav>
+  <p class="lost__when">Every Monday, {{ site.Params.meeting_time }}, at {{ site.Params.venue_name }}, {{ site.Params.venue_address }}. Free, no RSVP.</p>
+</main>
+<div class="lost__sky" aria-hidden="true">
+  <svg class="lost__path" viewBox="0 0 200 300" preserveAspectRatio="none" focusable="false"><path d="M30 300C40 220 60 170 100 120S170 40 190 0"/></svg>
+  <img class="lost__cup" src="{{ $img }}rocket-body.webp" width="600" height="1080" alt="">
+  <span class="hand lost__note">wrong turn!</span>
+</div>
+<div class="lost__ground" aria-hidden="true"></div>
+</body>
+</html>
