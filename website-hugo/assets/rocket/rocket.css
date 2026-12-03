@@ -500,3 +500,44 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .branch[data-from="mondays"] .prose .comic-strip img { display: block; width: 100%; height: auto; }
 @media (max-width: 560px) { .branch[data-from="mondays"] .prose .comic-strip { grid-template-columns: 1fr; max-width: min(100%, 24rem); } }
 /* ── end of the photos block ── */
+
+/* ── Without JavaScript, a skip link and the main landmark (issue #28) ─────────────────────────────────────────
+   Markup: the skip link and <main> open in partials/rocket/top.html, <main> closes in bottom.html. An inline script
+   at the top of <body> puts "js" on <html> before anything is drawn, so every html:not(.js) rule below is for a
+   visitor (or a reader app, or a crawler) with scripts off, and none of them touch the page when scripts run.
+   The skip link is the first thing Tab reaches: off the top of the screen until then, a card slip like the
+   menu's when focused, over a side trip too. */
+.skip { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top, 0px) + 10px); left: var(--gutter-l); translate: 0 calc(-100% - 24px);
+  padding: .45rem 1.05rem .55rem; font: 1rem/1.2 var(--display); color: var(--coffee); text-decoration: none;
+  background: var(--fibre), var(--card); border: 3px solid var(--marker); border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;
+  box-shadow: 4px 5px 0 rgba(30, 18, 8, .25); }
+.skip:focus { translate: none; }
+.skip:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }   /* the darker red: the gold ring is faint on cream */
+main:focus { outline: none; }   /* the skip link's target is the whole page; the next Tab shows where you are */
+
+/* The home page reads top down: the pad first, then the column in source order (the script flips it to rise from the
+   bottom). The atmosphere band turns over with it, so it still runs from the paper into the coffee. Nothing positions
+   the cup; it stands in its lane at the bottom of the screen. The two buttons that only a script can work go. */
+html:not(.js) .page.dir-up { flex-direction: column; }
+html:not(.js) .atmos { scale: 1 -1; }
+html:not(.js) :is(.hint, [data-map]) { display: none; }
+/* A side trip opened directly is an ordinary page: in the flow, scrolled by the window, with no empty column behind it. */
+html:not(.js).away { overflow: visible; }
+html:not(.js).away .page { display: none; }
+html:not(.js) .branch { position: relative; inset: auto; z-index: auto; overflow: visible; transform: none; visibility: visible; }
+
+/* The menu is a native popover until rocket.js takes it over (bottom.html): the browser opens it from the patch and
+   closes it on Esc or a tap outside. These undo the browser's own popover box so it looks like the scripted menu.
+   The search and the number keys need the script, so they go; the line of plain links under the pad is shown instead.
+   A browser without popovers (before 2024) gets no menu without scripts (it would otherwise sit open over the page). */
+.menu[popover] { top: auto; right: auto; height: auto; margin: 0; border: 0; background: none; }
+.menu[popover]::backdrop { background: rgba(30, 18, 8, .38); }
+@supports not selector(:popover-open) { .menu[popover] { display: none; } }
+html:not(.js) :is(.menu__q, .menu__keys kbd) { display: none; }
+html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key number in the corner to clear */
+.js .menu__more { display: none; }
+.menu__more { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; max-width: none; margin: .75rem 0 .15rem; font: .95rem/1.3 var(--display); }
+.menu__more a:focus-visible { outline-color: var(--link); }
+.dock:has(.menu:popover-open) .dock__icon img { transform: rotate(-8deg) scale(1.04); }
+@media (min-width: 1024px) { .dock:has(.menu:popover-open) .dock__chev { transform: translateY(-.2em) rotate(225deg); } }
+/* ── end of the issue #28 block ── */
