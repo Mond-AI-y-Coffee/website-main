@@ -1,6 +1,6 @@
-{{/* What search engines and link previews read from a /new/ page's head: description, share tags, the
+{{/* What search engines and link previews read from a page's head: description, share tags, the
      feed and the structured data (seo/graph.html). Takes page, title and canonical. og:url follows the
-     canonical, so a shared /new/ link previews as the page it stands for. rocket.js copies all of this
+     canonical, the page's own main address (issue #33). rocket.js copies all of this
      from a fetched page when one slides in, so keep it in the head. */}}
 {{ $p := .page }}
 {{ $desc := partial "seo/describe.html" $p }}

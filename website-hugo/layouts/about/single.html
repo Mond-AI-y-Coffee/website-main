@@ -1,9 +1,9 @@
-{{/* The words are the live page's own: layouts/partials/pages/about.html. */}}
+{{/* The words are in layouts/partials/pages/about.html, shared with the /bh/ copy. */}}
 {{ define "branch" }}
 {{ $ctx := dict "page" . "from" "about" "nav" "about" "short" "About" "kicker" "about" "title" "The best thinking happens over a good cup of coffee." }}
 {{ partial "rocket/open.html" $ctx }}
       {{ partial "rocket/strip.html" (dict "html" (partial "pages/about.html" .) "home" (partial "rocket/url.html" site.Home)) }}
-      {{/* issue #28: strip.html drops the live page's member grid; the people are one link away, as on /bh/about/ */}}
+      {{/* issue #28: strip.html drops the member grid in pages/about.html (the old design drew it); the people are one link away, as on /bh/about/ */}}
       {{ with site.GetPage "/members" }}<p class="nav"><a href="{{ partial "rocket/url.html" . }}">Meet the members →</a></p>{{ end }}
 {{ partial "rocket/close.html" $ctx }}
 {{ end }}

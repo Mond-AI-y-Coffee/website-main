@@ -1,4 +1,4 @@
-{{/* The bottom of every /new/ page: the menu, the star map, the rocket and the script. */}}
+{{/* The bottom of every page: the menu, the star map, the rocket and the script. */}}
 {{- $home := partial "rocket/url.html" site.Home -}}
 {{- $u := dict -}}
 {{- range slice "speak" "about" "faq" "get-involved" "members" "notes" "projects" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
@@ -40,7 +40,7 @@
     </div>
     <p class="menu__more">
       <a href="{{ index $u "/notes" }}">All Mondays</a>
-      {{/* the pre-reads list: drawn only once the projects section has a /new/ address (issue #29) */}}
+      {{/* the pre-reads list (issue #29): drawn only if the projects section has a page */}}
       {{ with index $u "/projects" }}<a href="{{ . }}">Pre-reads</a>{{ end }}
     </p>
   </div>

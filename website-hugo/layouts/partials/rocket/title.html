@@ -1,6 +1,6 @@
-{{/* The browser title of a /new/ page. */}}
+{{/* The browser title of a page. */}}
 {{ $t := printf "%s · %s" .Title site.Title }}
-{{/* The home page keeps the live one's title: the name alone says nothing about what it is. */}}
+{{/* The home page says what the meetup is: the name alone says nothing about it. */}}
 {{ if .IsHome }}{{ $t = printf "%s · Atlanta's Weekly AI Meetup" site.Title }}
 {{ else if eq .Section "notes" }}{{ $t = printf "%s · %s · %s" (partialCached "rocket/monday.html" . .Path).title (.Date.Format "January 2, 2006") site.Title }}{{ end }}
 {{ return $t }}

@@ -1,5 +1,5 @@
 {{/* The body of a plain page that slides in: today that is a pre-read (content/projects).
-     Called from _default/single.rocket.html and projects/single.rocket.html. */}}
+     Called from _default/single.html and projects/single.html. */}}
 {{ $by := slice }}
 {{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $by = $by | append (printf `<a href="%s">%s →</a>` (partial "rocket/url.html" .) (htmlEscape .Title)) }}{{ end }}{{ end }}
 {{ $kicker := .Section }}{{ if eq .Section "projects" }}{{ $kicker = cond (eq .Params.project_type "holiday") "no meeting" "pre-read" }}{{ end }}

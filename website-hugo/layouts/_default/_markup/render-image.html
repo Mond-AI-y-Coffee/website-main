@@ -1,6 +1,6 @@
 {{- /* Markdown images (issue #26): the picture's own width and height, read from static/, so the
      page does not jump as it loads, and lazy loading, since a note's pictures sit below its text.
-     Used by every copy of a note: the live site, /new/ and /bh/. */ -}}
+     Used by both copies of a note: the main page and /bh/. */ -}}
 {{- $src := .Destination -}}
 {{- $size := "" -}}
 {{- if and (hasPrefix $src "/") (not (hasPrefix $src "//")) -}}

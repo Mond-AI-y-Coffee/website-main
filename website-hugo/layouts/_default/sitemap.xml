@@ -16,7 +16,7 @@
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  {{- /* noindex: true in front matter (issue #30; see partials/head.html) keeps a page out of the sitemap too */}}
+  {{- /* noindex: true in front matter (issue #30; see partials/rocket/top.html) keeps a page out of the sitemap too */}}
   {{- range where (where .Pages "Sitemap.Disable" "ne" true) "Params.noindex" "ne" true }}
     {{- if .Permalink }}
     {{- $d := .Lastmod }}{{ $dated := true }}
