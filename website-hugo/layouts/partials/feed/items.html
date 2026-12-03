@@ -1,0 +1,44 @@
+{{/* The items of one feed (issue #32), newest first. Takes "notes" (/notes/index.xml), "projects"
+     (/projects/index.xml) or "all" (/index.xml: both). Returns dicts: page, date, title, desc.
+     Left out: a Monday called off for a holiday and the holiday notice itself (nothing to read), and a
+     Monday dated after the build (its page is an empty stub until the meeting; the Monday rebuilds in
+     .github/workflows/hugo.yml bring it in on the day), and a pre-read with no Monday yet (a placeholder,
+     "the date is being scheduled"). An upcoming pre-read IS kept: it is written to be read before its Monday. */}}
+{{ $scope := . }}
+{{ $items := slice }}
+{{ $off := "https://schema.org/EventCancelled" }}
+{{ if in (slice "all" "notes") $scope }}
+  {{ range where site.RegularPages "Section" "notes" }}
+    {{ if and (not (.Date.After now)) (ne (partial "seo/status.html" .) $off) }}
+      {{ $m := partialCached "rocket/monday.html" . .Path }}
+      {{ $day := .Date.Format "Monday, January 2, 2006" }}
+      {{/* the same name the page carries (rocket/title.html): its topic and the day, or the day alone */}}
+      {{ $t := cond (eq $m.title "Meeting notes") $day (printf "%s · %s" $m.title $day) }}
+      {{ $items = $items | append (dict "page" . "date" .Date "title" $t) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ if in (slice "all" "projects") $scope }}
+  {{ range where site.RegularPages "Section" "projects" }}
+    {{ if and .Params.presentation_date (ne .Params.project_type "holiday") }}
+      {{/* a pre-read is dated by its Monday (Atlanta midnight, like the notes pages). While that Monday is still
+           ahead, by its last change in git (about when it went up), so it never sits in a reader's future. */}}
+      {{ $d := time.AsTime .Params.presentation_date "America/New_York" }}
+      {{ if $d.After now }}{{ $d = .Lastmod }}{{ end }}
+      {{/* named with its Monday, so seven "Pass the Aux" are told apart and none reads as the Monday's own notes */}}
+      {{ $what := cond (eq .Params.project_type "pass_the_aux") "invitation" "pre-read" }}
+      {{ $t := printf "%s · %s for %s" .Title $what ((time.AsTime .Params.presentation_date "America/New_York").Format "Monday, January 2, 2006") }}
+      {{ $items = $items | append (dict "page" . "date" $d "title" $t) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $out := slice }}
+{{/* each item's description: the line the page gives search and share previews (seo/describe.html), then the
+     opening of its body as plain text, headings out ("Meeting Notes", "Pre-Read" say nothing), cut short */}}
+{{ range sort $items "date" "desc" }}
+  {{ $body := replaceRE `(?s)<h[1-6][^>]*>.*?</h[1-6]>` " " (string .page.Content) | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace }}
+  {{ $desc := partial "seo/describe.html" .page }}
+  {{ with $body }}{{ $desc = printf "%s %s" $desc (truncate 280 .) }}{{ end }}
+  {{ $out = $out | append (merge . (dict "desc" $desc)) }}
+{{ end }}
+{{ return $out }}
