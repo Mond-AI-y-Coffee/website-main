@@ -1,0 +1,4 @@
+{{/* A pre-read. It needs this file of its own: without it Hugo picks projects/single.html (the live
+     site's layout, more specific than _default/single.rocket.html), which defines "main", a block
+     the rocket base never draws, and every /new/projects/ page came out blank. */}}
+{{ define "branch" }}{{ partial "rocket/single.html" . }}{{ end }}
