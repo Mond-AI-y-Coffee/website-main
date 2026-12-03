@@ -1,0 +1,34 @@
+{{/* One Monday as an Event, for the /new/ pages: the live block (partials/schema.html) plus what the
+     day holds. Its name and description carry the topic; performer points at each speaker's member
+     page; subjectOf points at the day's pre-reads and recap, each of which says it is about this
+     event. A Monday called off for a holiday stays an Event, marked EventCancelled (see seo/status.html),
+     with no speaker or ticket, since nobody is presenting and nothing is on offer. */}}
+{{ $m := partialCached "rocket/monday.html" . .Path }}
+{{ $when := partial "seo/when.html" . }}
+{{ $status := partial "seo/status.html" . }}
+{{ $topic := cond (gt (len $m.projects) 0) $m.title .Title }}
+{{ $e := dict
+  "@type" "Event"
+  "@id" (printf "%s#event" .Permalink)
+  "name" (cond (ne $topic "") (printf "%s · %s" $topic site.Title) (printf "%s - %s" site.Title (.Date.Format "January 2, 2006")))
+  "description" (partial "seo/describe.html" .)
+  "url" .Permalink
+  "startDate" $when.start
+  "endDate" $when.end
+  "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
+  "eventStatus" $status
+  "isAccessibleForFree" true
+  "organizer" (dict "@type" "Organization" "@id" (printf "%s#organization" site.BaseURL) "name" site.Title "url" site.BaseURL)
+  "location" (partial "seo/place.html" .)
+}}
+{{ with partial "seo/image.html" . }}{{ $e = merge $e (dict "image" (slice .)) }}{{ end }}
+{{ if ne $status "https://schema.org/EventCancelled" }}
+  {{ with partial "seo/people.html" . }}{{ $e = merge $e (dict "performer" .) }}{{ end }}
+  {{/* Free, no RSVP: an offer at no cost says so in the form event listings read. */}}
+  {{ $e = merge $e (dict "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD" "availability" "https://schema.org/InStock" "url" .Permalink)) }}
+{{ end }}
+{{ $about := slice }}
+{{ range $m.projects }}{{ $about = $about | append (dict "@type" "Article" "@id" (printf "%s#article" .Permalink) "headline" .Title "url" .Permalink) }}{{ end }}
+{{ if partial "has-recap.html" . }}{{ $about = $about | append (dict "@type" "Article" "@id" (printf "%s#recap" .Permalink) "url" .Permalink) }}{{ end }}
+{{ with $about }}{{ $e = merge $e (dict "subjectOf" .) }}{{ end }}
+{{ return $e }}

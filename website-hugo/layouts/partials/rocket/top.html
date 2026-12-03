@@ -1,15 +1,15 @@
 {{/* The top of every /new/ page. Takes page, title, canonical (the live page this is a copy of), trunk (true on the home page). */}}
 {{- $home := partial "rocket/url.html" site.Home -}}
 <!doctype html>
-<html lang="en" data-side="right" data-base="{{ $home }}" data-home-title="{{ site.Title }}"{{ if not .trunk }} class="away no-anim"{{ end }}>
+<html lang="en" data-side="right" data-base="{{ $home }}" data-home-title="{{ partial "rocket/title.html" site.Home }}"{{ if not .trunk }} class="away no-anim"{{ end }}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ .title }}</title>
-<meta name="description" content="{{ .page.Description | default site.Params.description }}">
 {{/* A test copy: keep it out of search and point at the real page. */}}
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="{{ .canonical }}">
+{{ partial "seo/head.html" . }}
 <link rel="icon" type="image/png" sizes="96x96" href="{{ partial "rocket/url.html" site.Home }}img/patch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

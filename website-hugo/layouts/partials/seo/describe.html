@@ -1,0 +1,37 @@
+{{/* A page's one-line description, for the meta description, the share tags and the data. The page's
+     own description wins; otherwise a Monday, a pre-read or a member gets a sentence built from what
+     it holds, so they do not all share the site's line. */}}
+{{ $d := .Description }}
+{{ $meetup := printf "%s, Atlanta's weekly AI meetup" site.Title }}
+{{ $off := "https://schema.org/EventCancelled" }}
+{{ if $d }}
+{{ else if not .IsPage }}{{ $d = site.Params.description }}
+{{ else if eq .Section "notes" }}
+  {{ $m := partialCached "rocket/monday.html" . .Path }}
+  {{ $day := .Date.Format "Monday, January 2, 2006" }}
+  {{ $topic := cond (gt (len $m.projects) 0) $m.title .Title }}
+  {{ $names := slice }}{{ range partial "seo/people.html" . }}{{ $names = $names | append .name }}{{ end }}
+  {{ $who := delimit $names ", " " and " }}
+  {{ if eq (partial "seo/status.html" .) $off }}{{ $d = printf "%s: no %s on %s." $topic site.Title $day }}
+  {{ else if eq $m.kind "pass_the_aux" }}{{ $d = printf "%s: Pass the Aux at %s, an open session where anyone can share what they are working on." $day $meetup }}
+  {{ else if and $who $topic (ne $who $topic) }}{{ $d = printf "%s: %s on “%s” at %s." $day $who $topic $meetup }}
+  {{ else if $who }}{{ $d = printf "%s: %s at %s." $day $who $meetup }}
+  {{ else if $topic }}{{ $d = printf "%s: “%s” at %s." $day $topic $meetup }}
+  {{ else }}{{ $d = printf "%s: meeting notes from %s." $day $meetup }}{{ end }}
+{{ else if eq .Section "projects" }}
+  {{ $names := slice }}
+  {{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $names = $names | append .Title }}{{ end }}{{ end }}
+  {{ if not $names }}{{ range .Params.speakers }}{{ $names = $names | append . }}{{ end }}{{ end }}
+  {{ $who := delimit $names ", " " and " }}
+  {{ $day := "" }}{{ with .Params.presentation_date }}{{ $day = (time.AsTime .).Format "Monday, January 2, 2006" }}{{ end }}
+  {{ $on := cond (ne $day "") (printf " on %s" $day) "" }}
+  {{ if eq .Params.project_type "holiday" }}{{ $d = printf "%s: no %s%s." .Title site.Title $on }}
+  {{ else if eq .Params.project_type "pass_the_aux" }}{{ $d = printf "The invitation to Pass the Aux at %s%s: bring what you are building and share it with the group." $meetup $on }}
+  {{ else if $who }}{{ $d = printf "“%s”, a pre-read by %s for %s%s." .Title $who $meetup $on }}
+  {{ else }}{{ $d = printf "“%s”, a pre-read for %s%s." .Title $meetup $on }}{{ end }}
+{{ else if eq .Section "members" }}
+  {{ $parts := slice }}{{ with .Params.role }}{{ $parts = $parts | append . }}{{ end }}{{ with .Params.company }}{{ $parts = $parts | append . }}{{ end }}
+  {{ $job := delimit $parts " at " }}
+  {{ $d = cond (ne $job "") (printf "%s, %s, is part of the %s community in Atlanta." .Title $job site.Title) (printf "%s is part of the %s community in Atlanta." .Title site.Title) }}
+{{ else }}{{ $d = site.Params.description }}{{ end }}
+{{ return $d }}

@@ -1,0 +1,21 @@
+{{/* What search engines and link previews read from a /new/ page's head: description, share tags, the
+     feed and the structured data (seo/graph.html). Takes page, title and canonical. og:url follows the
+     canonical, so a shared /new/ link previews as the page it stands for. rocket.js copies all of this
+     from a fetched page when one slides in, so keep it in the head. */}}
+{{ $p := .page }}
+{{ $desc := partial "seo/describe.html" $p }}
+{{ $img := partial "seo/image.html" $p }}
+<meta name="description" content="{{ $desc }}">
+<meta property="og:title" content="{{ .title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:type" content="{{ if $p.IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .canonical }}">
+{{ with $img }}<meta property="og:image" content="{{ . }}">{{ end }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ .title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+{{ with $img }}<meta name="twitter:image" content="{{ . }}">{{ end }}
+{{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (partial "seo/graph.html" $p) | jsonify | safeJS }}</script>

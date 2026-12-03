@@ -1,0 +1,4 @@
+{{/* A page's share image as a full address: its own `image` if the front matter names one, else the
+     site's params.image. Read here, not copied, so a new share image in hugo.toml reaches every page. */}}
+{{ $i := "" }}{{ with .Params.image | default site.Params.image }}{{ $i = absURL . }}{{ end }}
+{{ return $i }}

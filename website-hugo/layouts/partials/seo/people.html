@@ -1,0 +1,9 @@
+{{/* Who led a Monday, as Persons: members by their own page's @id (from the day's pre-reads and the
+     note, as rocket/monday.html gathers them); failing that, a speaker the note names with a profile
+     link (speaker_url). Notes that put a session name in speakers ("Pass the Aux Session") leave
+     speaker_url empty, so they add nobody. */}}
+{{ $m := partialCached "rocket/monday.html" . .Path }}
+{{ $out := slice }}
+{{ range $m.who }}{{ $out = $out | append (partial "seo/person-ref.html" .) }}{{ end }}
+{{ if and (not $out) .Params.speaker_url }}{{ range .Params.speakers }}{{ $out = $out | append (dict "@type" "Person" "name" . "sameAs" $.Params.speaker_url) }}{{ end }}{{ end }}
+{{ return $out }}
