@@ -1,0 +1,72 @@
+{{/* The structured data of a /new/ page, as one @graph: what the live page has (partials/schema.html),
+     built from the same parts, plus topics, speakers, authors and the links between a Monday, its
+     pre-reads and its people. Every @id and url comes from the page's .Permalink, never a /new/
+     address: while /new/ is a test that names the live twin, as the canonical does, and once these
+     layouts serve the main addresses it names the page itself, with nothing here to change. */}}
+{{ $base := site.BaseURL }}
+{{ $org := dict "@type" "Organization" "@id" (printf "%s#organization" $base) "name" site.Title "url" $base }}
+{{ $site := dict "@id" (printf "%s#website" $base) }}
+{{ $img := partial "seo/image.html" . }}
+{{ $desc := partial "seo/describe.html" . }}
+{{ $graph := slice (partial "seo/org.html" .) }}
+
+{{ if .IsHome }}
+  {{ $graph = $graph | append (dict
+    "@type" "WebSite" "@id" (printf "%s#website" $base) "name" site.Title "url" $base
+    "description" site.Params.description "inLanguage" "en-US" "publisher" (dict "@id" (printf "%s#organization" $base))
+  ) }}
+  {{/* The next Monday, by the same rule as the meeting card (index.rocket.html): it stays next until
+       10:00 am Atlanta time. None after the last notes page, as on the live home page. */}}
+  {{ $next := false }}
+  {{ range (where site.RegularPages "Section" "notes").ByDate }}{{ if and (not $next) (now.Before (.Date.Add (time.Duration "hour" 10))) }}{{ $next = . }}{{ end }}{{ end }}
+  {{ with $next }}{{ $graph = $graph | append (partial "seo/event.html" .) }}{{ end }}
+
+{{ else if and .IsPage (eq .Section "notes") }}
+  {{ $e := partial "seo/event.html" . }}
+  {{ $graph = $graph | append $e }}
+  {{/* The write-up of the day, by the meetup: the notes carry no author of their own. */}}
+  {{ if partial "has-recap.html" . }}
+    {{ $r := dict
+      "@type" "Article" "@id" (printf "%s#recap" .Permalink) "headline" (printf "Recap: %s" $e.name)
+      "url" .Permalink "mainEntityOfPage" .Permalink "datePublished" (.Date.Format "2006-01-02")
+      "author" $org "publisher" $org "isPartOf" $site "inLanguage" "en-US"
+      "about" (dict "@type" "Event" "@id" (index $e "@id") "url" .Permalink)
+    }}
+    {{ with $img }}{{ $r = merge $r (dict "image" (slice .)) }}{{ end }}
+    {{ $graph = $graph | append $r }}
+  {{ end }}
+
+{{ else if and .IsPage (eq .Section "projects") }}
+  {{/* A pre-read: written by the members it names (each a pointer to their page's Person), else by
+       the speakers it names, else by the meetup. It is about the Monday it was presented at. */}}
+  {{ $by := slice }}
+  {{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $by = $by | append (partial "seo/person-ref.html" .) }}{{ end }}{{ end }}
+  {{ if not $by }}{{ range .Params.speakers }}{{ $by = $by | append (dict "@type" "Person" "name" .) }}{{ end }}{{ end }}
+  {{ if not $by }}{{ $by = slice $org }}{{ end }}
+  {{ $a := dict
+    "@type" "Article" "@id" (printf "%s#article" .Permalink) "headline" .Title "name" .Title "description" $desc
+    "url" .Permalink "mainEntityOfPage" .Permalink "author" $by "publisher" $org "isPartOf" $site "inLanguage" "en-US"
+  }}
+  {{ with .Params.presentation_date }}
+    {{ $a = merge $a (dict "datePublished" .) }}
+    {{ with site.GetPage (printf "/notes/%s" .) }}{{ $a = merge $a (dict "about" (dict "@type" "Event" "@id" (printf "%s#event" .Permalink) "url" .Permalink)) }}{{ end }}
+  {{ end }}
+  {{ with .Params.project_type }}{{ $a = merge $a (dict "genre" .) }}{{ end }}
+  {{ with $img }}{{ $a = merge $a (dict "image" (slice .)) }}{{ end }}
+  {{ $graph = $graph | append $a }}
+
+{{ else if and .IsPage (eq .Section "members") }}
+  {{ $p := partial "seo/person.html" . }}
+  {{ with .Description }}{{ $p = merge $p (dict "description" .) }}{{ end }}
+  {{ $graph = $graph | append $p }}
+  {{ $graph = $graph | append (dict
+    "@type" "ProfilePage" "@id" .Permalink "url" .Permalink "name" .Title "description" $desc
+    "mainEntity" (dict "@id" (index $p "@id")) "isPartOf" $site "inLanguage" "en-US"
+  ) }}
+
+{{ else if eq .Type "faq" }}
+  {{ $graph = $graph | append (merge (partial "seo/faq.html" .) (dict "@id" (printf "%s#faq" .Permalink) "url" .Permalink "isPartOf" $site "inLanguage" "en-US")) }}
+{{ end }}
+
+{{ if not .IsHome }}{{ $graph = $graph | append (partial "seo/breadcrumb.html" .) }}{{ end }}
+{{ return $graph }}

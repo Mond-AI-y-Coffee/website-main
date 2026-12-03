@@ -1,0 +1,6 @@
+{{/* Whether a Monday happened. A holiday pre-read for the day ("No Meeting — Labor Day") means it was
+     called off: schema.org's EventCancelled says so and keeps the date findable, where dropping the
+     event would leave searchers guessing whether that Monday is on. */}}
+{{ $s := "https://schema.org/EventScheduled" }}
+{{ with where (where (where site.RegularPages "Section" "projects") ".Params.presentation_date" (.Date.Format "2006-01-02")) ".Params.project_type" "holiday" }}{{ $s = "https://schema.org/EventCancelled" }}{{ end }}
+{{ return $s }}

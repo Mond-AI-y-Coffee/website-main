@@ -1,0 +1,3 @@
+{{/* A pointer to a member, for use inside another block: the @id of the Person on their own page, with
+     the name and address alongside so a reader of this block alone still knows who it is. */}}
+{{ return dict "@type" "Person" "@id" (printf "%s#person" .Permalink) "name" .Title "url" .Permalink }}

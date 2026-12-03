@@ -120,9 +120,20 @@
   holder.querySelectorAll('.branch').forEach(adopt);
   const mapEl = document.getElementById('map'), dock = document.getElementById('dock'), dockBtn = document.getElementById('dock-toggle');
   let open = null, lastLink = null, boost = 0, turnTimer = 0, turnEnd = 0, forced = false, forcedAt = 0, dockH = 48, routing = 0, trunkLoading = null;
+  /* the head travels with the page (issue #25): its description, canonical, share tags, feed link and
+     data are kept from each fetched page and swapped in when it slides in, so the head always matches
+     a direct load of that address. The page we landed on keeps its own. */
+  const HEAD = 'meta[name="description"],link[rel="canonical"],meta[property^="og:"],meta[name^="twitter:"],link[rel="alternate"],script[type="application/ld+json"]';
+  const heads = new Map([[location.pathname, [...document.head.querySelectorAll(HEAD)]]]);   // path -> its head nodes
+  const keepHead = (path, doc) => heads.has(path) || heads.set(path, [...doc.head.querySelectorAll(HEAD)].map(n => document.adoptNode(n)));
+  function showHead(path) {
+    const h = heads.get(path); if (!h) return;
+    document.head.querySelectorAll(HEAD).forEach(n => n.remove()); document.head.append(...h);
+  }
   async function fetchDoc(path) {
     const r = await fetch(path); if (!r.ok) throw new Error(path + ' ' + r.status);
-    return new DOMParser().parseFromString(await r.text(), 'text/html');
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    keepHead(path, doc); return doc;
   }
   async function getBranch(path) {
     if (branches.has(path)) return branches.get(path);
@@ -171,7 +182,7 @@
         lastLink?.focus({ preventScroll: true });
       }
       open = next; page.inert = !!next; lastS = scroller(); forced = false;
-      document.title = next ? next.dataset.title : HOME_TITLE;
+      document.title = next ? next.dataset.title : HOME_TITLE; showHead(next ? path : BASE);
       if (!animate) requestAnimationFrame(() => root.classList.remove('no-anim'));
     }
     if (!next && hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView(wasOpen ? { block: 'center', behavior: 'instant' } : { behavior: calm.matches ? 'instant' : 'smooth' });
