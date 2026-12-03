@@ -3,7 +3,7 @@
 # layouts/partials/pages/faq-answer.html.
 # An answer may hold a link inside a sentence as plain inline HTML (<a href="...">…</a>); the search data
 # gets the answer with the markup taken out. Write & as &amp;. A link to one of our pages is written as
-# its live address (/speak/): the /new/ and /bh/ copies point it at their own twin.
+# its main address (/speak/): the /bh/ copy points it at its own twin.
 # {meeting_time}, {venue_name}, {venue_address} and {venue_map} are filled in from [params] in hugo.toml
 # (a data file cannot read them itself), so the FAQ and the homepage meeting card cannot drift apart.
 # answer_link, if given, makes the whole answer one link.

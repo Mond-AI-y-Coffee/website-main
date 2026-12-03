@@ -1,33 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  {{ partial "head.html" . }}
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+{{ partial "rocket/top.html" (dict "page" . "trunk" .IsHome "canonical" .Permalink "title" (partial "rocket/title.html" .)) }}
+{{/* The main column. Only the home page carries it; on any other page the script fetches it in behind. */}}
+<div class="page dir-up" id="page"{{ if not .IsHome }} inert{{ end }}>
+{{ block "trunk" . }}{{ end }}
+</div>
 
-  <div class="page">
+{{/* The page that slides in from the right. Each one is a real page at its own address. */}}
+<div id="branches">
+{{ block "branch" . }}{{ end }}
+</div>
 
-    {{ partial "nav.html" . }}
-
-    {{ block "hero" . }}{{ partial "hero.html" . }}{{ end }}
-
-    <hr class="rule" />
-
-    <main id="main">
-      {{ block "main" . }}{{ end }}
-    </main>
-
-    {{ partial "footer.html" . }}
-
-  </div>
-
-  <script src="/js/nav.js"></script>
-
-  {{ block "scripts" . }}{{ end }}
-
-  {{ partial "schema.html" . }}
-
-  {{ block "schema" . }}{{ end }}
-</body>
-</html>
+{{ partial "rocket/bottom.html" . }}

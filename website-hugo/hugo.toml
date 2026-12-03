@@ -19,53 +19,24 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
 [markup.goldmark.renderer]
   unsafe = true
 
-# ── The cup-rocket redesign, built beside the live site while it is a test ──────────────
-# Every page gets a second copy under /new/ from the same content, drawn by the
-# *.rocket.html layouts. Nothing on the live site links to it. Its look is paper (issue #12:
-# torn strips, grain on each surface, warm shadows; all in assets/rocket/rocket.css).
-# static/new-paper is only a redirect to /new/, kept because that test link was shared.
-# To retire the test, delete this block, the *.rocket.* layouts, layouts/partials/rocket,
-# assets/rocket, static/new and static/new-paper.
-[outputFormats.rocket]
-  mediaType      = "text/html"
-  baseName       = "index"
-  path           = "new"
-  isHTML         = true
-  notAlternative = true
-
-[outputFormats.rocketdata]          # /new/site.json: every page, for the star map
+# ── The site's design: the cup rocket ────────────────────────────────────────────────────
+# Every page is drawn by the plain layouts (layouts/*.html, layouts/<section>/*.html) with the
+# partials in layouts/partials/rocket and the CSS and script in assets/rocket; its images are in
+# static/img/rocket. Its look is paper (issue #12: torn strips, grain on each surface, warm
+# shadows). Until issue #33 (the swap, 2026-12-03) it was a test copy served under /new/ beside an
+# older design; that design is gone (git history keeps it), and every old /new/... address and
+# /new-paper/ is now a small forwarding page to its main address, written at build time from
+# scripts/new-addresses.txt by layouts/partials/forward/publish.html.
+[outputFormats.sitedata]            # /site.json: every page, for the star map and the menu search
   mediaType      = "application/json"
   baseName       = "site"
-  path           = "new"
-  notAlternative = true
-
-# The two list pages. Hugo puts an output format's path *after* a section's own
-# (/members/new/), so these are extra outputs of the home page, which lands them right.
-[outputFormats.rocketpeople]        # /new/members/
-  mediaType      = "text/html"
-  baseName       = "index"
-  path           = "new/members"
-  isHTML         = true
-  notAlternative = true
-
-[outputFormats.rocketmondays]       # /new/notes/
-  mediaType      = "text/html"
-  baseName       = "index"
-  path           = "new/notes"
-  isHTML         = true
-  notAlternative = true
-
-[outputFormats.rocketprojects]      # /new/projects/: every pre-read (issue #29)
-  mediaType      = "text/html"
-  baseName       = "index"
-  path           = "new/projects"
-  isHTML         = true
   notAlternative = true
 
 # ── Berkshire Hathaway Mode (issue #14) ─────────────────────────────────────────────────
 # A plain copy of every page under /bh/: no CSS, no JavaScript, no web fonts, just HTML,
 # drawn by the *.bh*.html layouts and layouts/partials/bh from the same content. Each page
-# says noindex and points its canonical at the real page. Entered from the /new/ footer.
+# says noindex and points its canonical at the real page. Entered from the site's footer
+# ("Berkshire Hathaway Mode", partials/rocket/foot.html); its Exit link goes back to the real page.
 # To retire it, delete this block, the bh entries in [outputs], the *.bh*.html layouts and
 # layouts/partials/bh.
 [outputFormats.bh]
@@ -75,7 +46,8 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
   isHTML         = true
   notAlternative = true
 
-# The three list pages, as extra outputs of the home page for the same reason as above.
+# The three list pages, as extra outputs of the home page: Hugo puts an output format's path
+# *after* a section's own (/members/bh/), so as outputs of the home page they land right.
 [outputFormats.bhmembers]           # /bh/members/
   mediaType      = "text/html"
   baseName       = "index"
@@ -98,5 +70,5 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
   notAlternative = true
 
 [outputs]
-  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays", "rocketprojects", "bh", "bhmembers", "bhnotes", "bhprojects"]
-  page = ["html", "rocket", "bh"]
+  home = ["html", "rss", "sitedata", "bh", "bhmembers", "bhnotes", "bhprojects"]
+  page = ["html", "bh"]

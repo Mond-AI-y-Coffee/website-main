@@ -1,5 +1,6 @@
-{{/* A hand-written page body from the live site, with the live site's chrome taken out and its
-     links pointed at /new/. Takes html and home. */}}
+{{/* A hand-written page body (layouts/partials/pages), with the old design's classes and chrome taken out
+     and its links pointed at the site's home (a no-op at the site root; until the swap, issue #33, home was
+     /new/). Takes html and home. */}}
 {{ $h := string .html }}
 {{/* figures stay (issue #26: About shows the meetup): one class survives as "photo", which
      rocket.css draws as a print taped to the paper; their pictures load lazily, below the sky */}}

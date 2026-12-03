@@ -1,10 +1,10 @@
-# Addresses of the /new/ test copy (the cup-rocket design) as of the last --update.
-# NOT enforced by any check. Purpose: when /new/ is swapped onto the main addresses
-# (issue #33), every old /new/... link people were given needs a forwarding page; this is
-# the list of them. Refresh with
-#     python3 website-hugo/scripts/check_addresses.py --update
-# (adds only). Includes /new/img/* images and /new/site.json, which are assets of the
-# test copy, not pages.
+# Addresses of the /new/ test copy (the cup-rocket design) on the day of the swap
+# (issue #33, 2026-12-03), when that design moved to the main addresses. A FIXED list: do
+# not add to it (--update no longer does). Every page on it (an address ending in / or
+# .html) gets a forwarding page to its main address, written at build time by
+# layouts/partials/forward/publish.html from this file, and check_addresses.py fails the
+# build if one is missing. The /new/img/* images and /new/site.json are listed for the
+# record only: assets of the test copy, not forwarded, no longer served.
 /new/
 /new/about.html
 /new/about/

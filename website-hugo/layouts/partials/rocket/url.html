@@ -1,6 +1,4 @@
-{{/* The /new/ address of a page. The three list pages are outputs of the home page (see hugo.toml). */}}
-{{ $u := "" }}
-{{ $format := "rocket" }}{{ $of := . }}
-{{ if eq .Path "/members" }}{{ $format = "rocketpeople" }}{{ $of = site.Home }}{{ else if eq .Path "/notes" }}{{ $format = "rocketmondays" }}{{ $of = site.Home }}{{ else if eq .Path "/projects" }}{{ $format = "rocketprojects" }}{{ $of = site.Home }}{{ end }}
-{{ with $of.OutputFormats.Get $format }}{{ $u = .RelPermalink }}{{ end }}
-{{ return $u }}
+{{/* The address of a page, for links inside the site. Since the swap (issue #33) every page is served at its own
+     main address, so this is just .RelPermalink; it stays a partial because every link in the rocket layouts goes
+     through it, and it is the one place to change if that ever stops being true. */}}
+{{ return .RelPermalink }}

@@ -1,5 +1,6 @@
+{{/* The end of a page that slides in. (Until the swap, issue #33, a "This page on the current site" link to the
+     old design's twin stood here; the page is now that page, so the link went.) */}}
 {{ $home := partial "rocket/url.html" site.Home }}
-      <p class="fine"><a href="{{ .page.RelPermalink }}">This page on the current site ↗</a></p>
       <a class="back hand" href="{{ $home }}#{{ .from }}">← back</a>
     </div>
   </div>

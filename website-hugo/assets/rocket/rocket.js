@@ -374,7 +374,7 @@
       h += `<a class="star${s.named ? ' named' : ''}" href="${s.href}" data-id="${esc(id)}"${id === here ? ' aria-current="location"' : ''} aria-label="${esc(s.title + (s.sub ? ', ' + s.sub : ''))}" style="--x:${s.x.toFixed(2)}%;--y:${s.y.toFixed(2)}%;--d:${s.d.toFixed(1)}px;--o:${s.o || 1}"></a>`;
       if (s.named) h += `<span class="tag" style="--x:${s.x}%;--y:${s.y}%">${s.label}</span>`;
     }
-    h += `<img class="here" src="${BASE}img/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
+    h += `<img class="here" src="${BASE}img/rocket/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
     chart.innerHTML = h; picked = null;
     pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday, pre-read and person has one.</p>';
     forced = false; mapEl.showModal();
@@ -384,8 +384,8 @@
   space.addEventListener('pointermove', e => { if (calm.matches || e.pointerType === 'touch') return; space.style.setProperty('--px', ((e.clientX / innerWidth - .5) * -22).toFixed(1) + 'px'); space.style.setProperty('--py', ((e.clientY / innerHeight - .5) * -16).toFixed(1) + 'px'); });
   document.getElementById('map-close').addEventListener('click', () => mapEl.close());
 
-  /* copy the speaker prompt. The live page does this with static/js/copy-prompt.js, but a page
-     slid in by fetch never runs its scripts, so /new/ does it here; the words match that file's.
+  /* copy the speaker prompt. A page slid in by fetch never runs its scripts, so it is done here (the
+     old design's static/js/copy-prompt.js, gone since issue #33, said the same words).
      They go in the page's role="status" line so a screen reader hears them. */
   async function copyPrompt(btn) {
     const b = btn.closest('.branch'), t = b.querySelector('#speaker-prompt'), status = b.querySelector('#copy-status');

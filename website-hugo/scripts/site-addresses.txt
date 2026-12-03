@@ -2,8 +2,9 @@
 # Checked on every deploy by website-hugo/scripts/check_addresses.py (a missing one fails
 # the build). One URL path per line; "/x/" means public/x/index.html.
 #
-# Generated from a real `hugo --minify` build. Left out: /new/ (see new-addresses.txt),
-# /bh/, and fingerprinted asset files whose names change every build (/rocket/*.<hash>.*).
+# Generated from a real `hugo --minify` build. Left out: /new/ (forwarding pages, checked
+# against new-addresses.txt), /bh/, and fingerprinted asset files whose names change every
+# build (/rocket/*.<hash>.*).
 #
 # New pages (a new Monday each week) are not required to be here; run
 #     python3 website-hugo/scripts/check_addresses.py --update
@@ -16,13 +17,6 @@
 /about/
 /brand/
 /checkin/
-/css/base.css
-/css/checkin.css
-/css/components.css
-/css/main.css
-/css/members.css
-/css/notes.css
-/css/tokens.css
 /faq.html
 /faq/
 /favicon.svg
@@ -41,12 +35,17 @@
 /images/brand/MondaiyCoffee-Social-Wide-Banner-B-2560x800.png
 /images/brand/MondaiyCoffee-Social-X-Header-B-1500x500.png
 /images/mondaiycoffee-share.jpg
+/img/rocket/egg.webp
+/img/rocket/egg@2x.webp
+/img/rocket/egg@3x.webp
+/img/rocket/flame-left.webp
+/img/rocket/flame-right.webp
+/img/rocket/patch-icon.png
+/img/rocket/patch-large.webp
+/img/rocket/patch.webp
+/img/rocket/rocket-body.webp
 /index.xml
 /js/checkin.js
-/js/copy-prompt.js
-/js/member-filter.js
-/js/members.js
-/js/nav.js
 /llms.txt
 /logo.svg
 /members/
@@ -149,6 +148,7 @@
 /projects/turning-your-expertise-into-an-ai/
 /projects/would-you-trust-this-ai-risk-assessment/
 /robots.txt
+/site.json
 /sitemap.xml
 /speak.html
 /speak/
