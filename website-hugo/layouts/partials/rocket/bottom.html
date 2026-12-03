@@ -67,6 +67,6 @@
   </div></div>
 </div>
 
-{{ with resources.Get "rocket/rocket.js" | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
+{{ with resources.Get "rocket/rocket.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
 </body>
 </html>
