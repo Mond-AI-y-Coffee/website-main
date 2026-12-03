@@ -119,7 +119,7 @@
   const adopt = el => { branches.set(el.dataset.url, el); return el; };
   holder.querySelectorAll('.branch').forEach(adopt);
   const mapEl = document.getElementById('map'), dock = document.getElementById('dock'), dockBtn = document.getElementById('dock-toggle');
-  let open = null, lastLink = null, boost = 0, turnTimer = 0, forced = false, forcedAt = 0, dockH = 48, routing = 0, trunkLoading = null;
+  let open = null, lastLink = null, boost = 0, turnTimer = 0, turnEnd = 0, forced = false, forcedAt = 0, dockH = 48, routing = 0, trunkLoading = null;
   async function fetchDoc(path) {
     const r = await fetch(path); if (!r.ok) throw new Error(path + ' ' + r.status);
     return new DOMParser().parseFromString(await r.text(), 'text/html');
@@ -139,7 +139,7 @@
   }
   function turn(deg) {
     if (calm.matches) return;
-    turner.style.setProperty('--turn', deg + 'deg'); boost = 1;
+    turner.style.setProperty('--turn', deg + 'deg'); boost = 1; turnEnd = performance.now() + 700;
     clearTimeout(turnTimer); turnTimer = setTimeout(() => turner.style.setProperty('--turn', '0deg'), 700);
   }
   function dress(b) {            // a page gets its stars the first time it is visited
@@ -156,6 +156,7 @@
     if (next !== open) {
       if (!animate) root.classList.add('no-anim');
       const prev = open;
+      rocket.classList.remove('nose-down');                                // every slide starts nose up, so the sideways turn points the way the page moves
       if (prev) {
         prev.classList.remove('is-open'); prev.inert = true; if (next) prev.classList.add('gone-left');
         setTimeout(() => { if (open !== prev) { prev.hidden = true; prev.classList.remove('gone-left'); } }, animate ? 900 : 0);
@@ -400,6 +401,11 @@
     rocket.style.setProperty('--grow', (1 + (padScale - 1) * big).toFixed(3));
     rocket.style.setProperty('--dx', (padDx * big).toFixed(1) + 'px');
     rocket.style.setProperty('--lift', lift.toFixed(1) + 'px');
+    /* on a side trip the page is read downwards, so the cup's nose follows the reader (issue #18): it turns
+       nose down while they scroll down and back up when they scroll up, and keeps its last heading when they
+       stop. Not while a slide's sideways turn is still playing, not on the main column, not with reduced motion. */
+    if (!open || calm.matches) rocket.classList.remove('nose-down');
+    else if (now > turnEnd && Math.abs(v) > 60) rocket.classList.toggle('nose-down', v > 0);
 
     /* the flames stay tucked into the cup and swing from there; the swing is redrawn
        about nine times a second so it still moves like stop-motion */
