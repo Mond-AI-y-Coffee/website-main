@@ -1,0 +1,9 @@
+{{/* A pre-read, plain. */}}
+{{ partial "bh/top.html" (dict "page" . "title" .Title) }}
+{{ $by := slice }}
+{{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $by = $by | append (printf `<a href="%s">%s</a>` (partial "bh/url.html" .) (htmlEscape .Title)) }}{{ end }}{{ end }}
+<p>{{ if eq .Params.project_type "holiday" }}No meeting{{ else }}Pre-read{{ end }}{{ with $by }} by {{ delimit . ", " " and " | safeHTML }}{{ end }}{{ with .Params.presentation_date }}{{ with site.GetPage (printf "/notes/%s" .) }}, for the meeting on <a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "Monday, January 2, 2006" }}</a>{{ end }}{{ end }}.</p>
+{{ with .Params.previous }}{{ with site.GetPage (printf "/projects/%s" .) }}<p>Earlier version: <a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></p>{{ end }}{{ end }}
+{{ with .Content }}{{ partial "bh/plain.html" (dict "html" .) }}{{ end }}
+<p><a href="{{ partial "bh/url.html" (site.GetPage "/projects") }}">All pre-reads</a></p>
+{{ partial "bh/bottom.html" (dict "page" .) }}

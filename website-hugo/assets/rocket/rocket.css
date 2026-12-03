@@ -288,3 +288,7 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .card__topic:hover { text-decoration: underline; }
 .card__topic b { font-weight: 400; color: var(--pencil); }
 .prose .log { background: none; }
+
+/* ── issue #14 Berkshire Hathaway Mode: the footer link (merge with the issue #11 footer) ── */
+.bh-foot a { color: inherit; }
+/* ── end issue #14 ── */

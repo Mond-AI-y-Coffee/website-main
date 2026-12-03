@@ -1,0 +1,8 @@
+{{/* The bottom of every /bh/ page. Takes page (the real page, which "Exit" goes back to). */}}
+{{- $home := partial "bh/url.html" site.Home -}}
+<hr>
+<p>{{ if not .page.IsHome }}<a href="{{ $home }}">{{ site.Title }} home</a> · {{ end }}<a href="{{ .page.RelPermalink }}">Exit Berkshire Hathaway Mode</a></p>
+<p><small>{{ site.Title }} · Atlanta, GA · Every Monday morning. Lovingly incubated at the <a href="https://www.atdc.org">ATDC at Georgia Tech</a>.</small></p>
+<p><small>Berkshire Hathaway Mode is our fond nod to a famously plain website. We are not affiliated with Berkshire Hathaway.</small></p>
+</body>
+</html>

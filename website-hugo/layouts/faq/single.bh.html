@@ -1,0 +1,10 @@
+{{/* Plain copy. Questions and answers come from data/faq.yaml, as on the live page
+     (layouts/partials/pages/faq.html); a list instead of fold-outs, so every answer shows. */}}
+{{ partial "bh/top.html" (dict "page" . "title" .Title) }}
+<dl>
+{{ range site.Data.faq }}
+<dt><strong>{{ .question }}</strong></dt>
+<dd>{{ if .answer_link }}{{ partial "bh/plain.html" (dict "html" (printf `<a href="%s">%s</a>` .answer_link (htmlEscape .answer))) }}{{ else }}{{ .answer }}{{ end }}</dd>
+{{ end }}
+</dl>
+{{ partial "bh/bottom.html" (dict "page" .) }}

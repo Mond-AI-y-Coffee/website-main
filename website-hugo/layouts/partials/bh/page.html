@@ -1,0 +1,13 @@
+{{/* A hand-written page body shared with the live site (layouts/partials/pages), made plain.
+     Takes the page. Its section headings are all one level under the page title, so they become H2s;
+     the label-and-value pairs get a colon, since nothing lays them out any more. */}}
+{{ $h := partial (printf "pages/%s.html" .Type) . }}
+{{ $h = string $h }}
+{{ $h = replaceRE `(?s)<hr[^>]*>\s*<section aria-label="Community members">.*?</section>` "" $h }}
+{{ $h = replaceRE `(?s)<div class="prompt-block__actions">.*?</div>` "" $h }}
+{{ $h = replaceRE `<span class="(label|prompt-block__label)">([^<]+)</span>` `<strong>$2:</strong> ` $h }}
+{{ $h = replaceRE `<(/?)h3\b` `<${1}h2` $h }}
+{{/* The prompts are one line each: as a paragraph they wrap on a phone instead of running off it. */}}
+{{ $h = replaceRE `(?s)<pre([^>]*)>(.*?)</pre>` `<p$1>$2</p>` $h }}
+{{ $h = replaceRE `\stabindex="0"` "" $h }}
+{{ return partial "bh/plain.html" (dict "html" $h) }}

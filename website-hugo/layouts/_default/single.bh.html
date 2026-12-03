@@ -1,0 +1,4 @@
+{{/* Any other page, plain. */}}
+{{ partial "bh/top.html" (dict "page" . "title" .Title) }}
+{{ with .Content }}{{ partial "bh/plain.html" (dict "html" .) }}{{ end }}
+{{ partial "bh/bottom.html" (dict "page" .) }}

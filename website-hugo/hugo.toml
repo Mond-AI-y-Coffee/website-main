@@ -50,6 +50,41 @@ disableKinds  = ["taxonomy", "term"]
   isHTML         = true
   notAlternative = true
 
+# ── Berkshire Hathaway Mode (issue #14) ─────────────────────────────────────────────────
+# A plain copy of every page under /bh/: no CSS, no JavaScript, no web fonts, just HTML,
+# drawn by the *.bh*.html layouts and layouts/partials/bh from the same content. Each page
+# says noindex and points its canonical at the real page. Entered from the /new/ footer.
+# To retire it, delete this block, the bh entries in [outputs], the *.bh*.html layouts and
+# layouts/partials/bh.
+[outputFormats.bh]
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "bh"
+  isHTML         = true
+  notAlternative = true
+
+# The three list pages, as extra outputs of the home page for the same reason as above.
+[outputFormats.bhmembers]           # /bh/members/
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "bh/members"
+  isHTML         = true
+  notAlternative = true
+
+[outputFormats.bhnotes]             # /bh/notes/
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "bh/notes"
+  isHTML         = true
+  notAlternative = true
+
+[outputFormats.bhprojects]          # /bh/projects/
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "bh/projects"
+  isHTML         = true
+  notAlternative = true
+
 [outputs]
-  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays"]
-  page = ["html", "rocket"]
+  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays", "bh", "bhmembers", "bhnotes", "bhprojects"]
+  page = ["html", "rocket", "bh"]
