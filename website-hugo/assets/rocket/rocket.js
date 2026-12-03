@@ -185,8 +185,16 @@
     if (trunkReady) for (const id of SECTIONS) { const r = document.getElementById(id).getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (d < best) { best = d; at = id; } }
     return at;
   }
+  /* one tap on the hint or on the cup flies to the next stop; from orbit it comes back down to the pad */
+  function nextStop() {
+    if (open) { open.scrollBy({ top: open.clientHeight * .8 }); return; }          // on a side trip: read on
+    if (!trunkReady) return;
+    const id = SECTIONS[(SECTIONS.indexOf(whereAmI()) + 1) % SECTIONS.length];
+    if (id === 'pad') scrollTo({ top: state.dir === 'up' ? root.scrollHeight : 0 }); else document.getElementById(id).scrollIntoView({ block: 'center' });
+  }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-map]')) { openMap(); return; }
+    if (e.target.closest('[data-next], .rocket__body')) { nextStop(); return; }
     const copy = e.target.closest('#copy-prompt'); if (copy) { copyPrompt(copy); return; }
     const a = e.target.closest('a[href]'); if (!a) return;
     if (a.classList.contains('star') && tapSelect(a, e)) return;

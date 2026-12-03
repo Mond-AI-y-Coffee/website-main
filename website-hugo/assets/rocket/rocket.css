@@ -90,6 +90,9 @@ p { margin: 0; max-width: 34rem; }
 .card__small { font-size: .92rem; color: var(--muted); }
 .nav { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .95rem; }
 .hint { color: var(--pencil); transform: rotate(-2deg); transform-origin: left; }
+button.hint { align-self: flex-start; margin: 0; padding: .35rem .2rem; background: none; border: 0; cursor: pointer; text-align: left; transition: transform .2s; }   /* tap it and the page takes you to the next stop */
+button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translateY(-3px); }
+.rocket__body { pointer-events: auto; cursor: pointer; }   /* the cup does the same when tapped */
 .hint .down, .dir-up .hint .up { display: inline; }
 .hint .up, .dir-up .hint .down { display: none; }
 .ground {
