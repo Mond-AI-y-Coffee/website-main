@@ -6,7 +6,9 @@
 {{ $slugs := slice }}
 {{ range $i, $p := $projects }}
   {{ if not $i }}{{ $kind = $p.Params.project_type | default "" }}{{ end }}
-  {{ $titles = $titles | append $p.Title }}
+  {{/* short_title: a pre-read whose title carries its own date ("Pass the Aux: June 8, 2026", issue #30) is
+       named without it here, where the Monday's date is always beside it */}}
+  {{ $titles = $titles | append ($p.Params.short_title | default $p.Title) }}
   {{ range $p.Params.members }}{{ $slugs = $slugs | append . }}{{ end }}
   {{ range $p.Params.speakers }}{{ if not (in $spoken .) }}{{ $spoken = $spoken | append . }}{{ end }}{{ end }}
 {{ end }}

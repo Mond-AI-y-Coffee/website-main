@@ -10,7 +10,7 @@
   {{- $people = $people | append (dict "u" (partial "rocket/url.html" .) "n" .Title "w" (partial "rocket/what.html" .)) -}}
 {{- end -}}
 {{- /* issue #29: every pre-read but the holiday notices, so the star map and the menu search find them.
-     t title, s the day short, w who (or "Open session"), m its Monday's address, p its speakers' addresses. Newest first, by the date string (sorting pages on the param came out in two runs). */ -}}
+     t title (short_title if it has one: s is beside it, issue #30), s the day short, w who (or "Open session"), m its Monday's address, p its speakers' addresses. Newest first, by the date string (sorting pages on the param came out in two runs). */ -}}
 {{- $prereads := slice -}}
 {{- $all := where site.RegularPages "Section" "projects" -}}{{- $days := slice -}}{{- range $all -}}{{- $days = $days | append (string .Params.presentation_date) -}}{{- end -}}
 {{- $sorted := slice -}}{{- range sort ($days | uniq) "value" "desc" -}}{{- $d := . -}}{{- range $all -}}{{- if eq (string .Params.presentation_date) $d -}}{{- $sorted = $sorted | append . -}}{{- end -}}{{- end -}}{{- end -}}
@@ -21,7 +21,7 @@
   {{- $w := delimit $n ", " -}}{{- if and (not $w) (eq .Params.project_type "pass_the_aux") -}}{{- $w = "Open session" -}}{{- end -}}
   {{- $m := "" -}}{{- $s := "" -}}
   {{- with .Params.presentation_date -}}{{- $s = (time .).Format "Jan 2" -}}{{- with site.GetPage (printf "/notes/%s" .) -}}{{- $m = partial "rocket/url.html" . -}}{{- end -}}{{- end -}}
-  {{- $prereads = $prereads | append (dict "u" (partial "rocket/url.html" .) "t" .Title "s" $s "w" $w "m" $m "p" $p) -}}
+  {{- $prereads = $prereads | append (dict "u" (partial "rocket/url.html" .) "t" (.Params.short_title | default .Title) "s" $s "w" $w "m" $m "p" $p) -}}
 {{- end -}}{{- end -}}
 {{- $places := dict -}}
 {{- range $id, $sub := dict "get-involved" "Come Monday." "faq" "Before your first Monday." "about" "The best thinking happens over a good cup of coffee." "speak" "Bring a hard problem. Leave with three answers." "members" (printf "%d people who have shown their work." (len $people)) -}}

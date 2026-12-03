@@ -24,7 +24,7 @@
         <div id="{{ .File.ContentBaseName }}" class="notes-project">
           <div class="notes-project__header">
             {{ with .Params.presentation_time }}<span class="notes-project__time">{{ . }}</span>{{ end }}
-            <h2 class="notes-project__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            <h2 class="notes-project__title"><a href="{{ .RelPermalink }}">{{ (.Params.short_title | default .Title) }}</a></h2>
             {{ $members := slice }}
             {{ range .Params.members }}
               {{ $m := site.GetPage (printf "/members/%s" .) }}
@@ -87,7 +87,7 @@
         <ul class="meeting-toc__list">
           {{ range $projects }}
           <li class="meeting-toc__item">
-            <a class="meeting-toc__link" href="#{{ .File.ContentBaseName }}">{{ .Title }}</a>
+            <a class="meeting-toc__link" href="#{{ .File.ContentBaseName }}">{{ (.Params.short_title | default .Title) }}</a>
           </li>
           {{ end }}
           {{ if $hasRecap }}<li class="meeting-toc__item">

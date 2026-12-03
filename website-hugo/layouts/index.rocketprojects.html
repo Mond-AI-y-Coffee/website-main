@@ -1,8 +1,8 @@
 {{/* Every pre-read (issue #29). An output of the home page (see hugo.toml), so the page it speaks for is the
      section. Drawn like Every Monday: newest first, by year, the date in pencil on the left, but here the date
      is a link to its Monday and the speakers link to their pages. Holiday notices are not pre-reads and stay
-     out (each is still linked from its own Monday). Pass the Aux sessions share one title, so their date is
-     what tells them apart; they read "Open session" where a speaker would be. Pre-reads with no Monday yet
+     out (each is still linked from its own Monday). Pass the Aux sessions carry their date in their title; here,
+     beside the date, they show their short_title ("Pass the Aux") and read "Open session" where a speaker would be. Pre-reads with no Monday yet
      come first, under "no date yet". */}}
 {{ $sec := site.GetPage "/projects" }}
 {{ $doc := printf "Pre-reads · %s" site.Title }}
@@ -35,7 +35,7 @@
           <li>
             {{ with $monday }}<a class="prereads__day" href="{{ partial "rocket/url.html" . }}" aria-label="{{ .Date.Format "Monday, January 2, 2006" }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time></a>
             {{ else }}<span class="prereads__day">{{ with .Params.presentation_date }}<time datetime="{{ . }}">{{ (time .).Format "Jan 2" }}</time>{{ end }}</span>{{ end }}
-            <span><a href="{{ partial "rocket/url.html" . }}">{{ .Title }} <b aria-hidden="true">→</b></a><small>{{ with $by }}{{ delimit . ", " " and " | safeHTML }}{{ else }}{{ if eq .Params.project_type "pass_the_aux" }}Open session{{ end }}{{ end }}</small></span>
+            <span><a href="{{ partial "rocket/url.html" . }}">{{ .Params.short_title | default .Title }} <b aria-hidden="true">→</b></a><small>{{ with $by }}{{ delimit . ", " " and " | safeHTML }}{{ else }}{{ if eq .Params.project_type "pass_the_aux" }}Open session{{ end }}{{ end }}</small></span>
           </li>
           {{ end }}
         </ol>

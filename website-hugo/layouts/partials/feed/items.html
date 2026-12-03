@@ -25,9 +25,10 @@
            ahead, by its last change in git (about when it went up), so it never sits in a reader's future. */}}
       {{ $d := time.AsTime .Params.presentation_date "America/New_York" }}
       {{ if $d.After now }}{{ $d = .Lastmod }}{{ end }}
-      {{/* named with its Monday, so seven "Pass the Aux" are told apart and none reads as the Monday's own notes */}}
+      {{/* named with its Monday, so seven "Pass the Aux" are told apart and none reads as the Monday's own notes;
+           short_title, since their own titles now carry that date too (issue #30) */}}
       {{ $what := cond (eq .Params.project_type "pass_the_aux") "invitation" "pre-read" }}
-      {{ $t := printf "%s · %s for %s" .Title $what ((time.AsTime .Params.presentation_date "America/New_York").Format "Monday, January 2, 2006") }}
+      {{ $t := printf "%s · %s for %s" (.Params.short_title | default .Title) $what ((time.AsTime .Params.presentation_date "America/New_York").Format "Monday, January 2, 2006") }}
       {{ $items = $items | append (dict "page" . "date" $d "title" $t) }}
     {{ end }}
   {{ end }}

@@ -1,5 +1,7 @@
 ---
-title: "Pass the Aux"
+title: "Pass the Aux: June 8, 2026"
+short_title: "Pass the Aux"
+description: "An open-floor Monday: anyone could share what they were making, breaking or thinking about."
 members: []
 project_type: "pass_the_aux"
 presentation_date: "2026-06-08"

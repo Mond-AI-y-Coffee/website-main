@@ -5,7 +5,9 @@
      talk is, not when; failing that, the first paragraph of any kind. Footnote marks are dropped, as
      the notes they point at stay on the pre-read's page. */}}
 {{ $g := "" }}
-{{ with .Description }}{{ $g = printf "<p>%s</p>" (htmlEscape .) }}{{ end }}
+{{/* not for Pass the Aux: its description says what the room talked about (issue #30, for search and share
+     previews), and the Monday shows this under "the invitation", so it keeps the invitation's own words */}}
+{{ if ne .Params.project_type "pass_the_aux" }}{{ with .Description }}{{ $g = printf "<p>%s</p>" (htmlEscape .) }}{{ end }}{{ end }}
 {{ if not $g }}
   {{ $paras := findRE `(?s)<p>.*?</p>` (string .Content) }}
   {{ range $paras }}

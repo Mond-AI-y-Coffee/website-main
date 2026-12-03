@@ -1,5 +1,7 @@
 ---
-title: "Pass the Aux"
+title: "Pass the Aux: July 20, 2026"
+short_title: "Pass the Aux"
+description: "Samuel Obukwelu talked about Kimi K3, John Avery shared how Fable started to read his mind, and Kolin Simon talked about talking with GPT-Live."
 members: []
 project_type: "pass_the_aux"
 presentation_date: "2026-07-20"
