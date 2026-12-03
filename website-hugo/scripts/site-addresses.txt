@@ -27,11 +27,11 @@
 /favicon.svg
 /get-involved.html
 /get-involved/
-/images/2026-03-30-comic-panel-1.png
-/images/2026-03-30-comic-panel-2.png
-/images/2026-03-30-comic-panel-3.png
+/images/2026-03-30-comic-panel-1.jpg
+/images/2026-03-30-comic-panel-2.jpg
+/images/2026-03-30-comic-panel-3.jpg
 /images/about-alex-lugo-presentation.jpg
-/images/babars-bazaar.png
+/images/babars-bazaar.jpg
 /images/brand/MondaiyCoffee-Cup.webp
 /images/brand/MondaiyCoffee-Social-Avatar-Patch-800x800.png
 /images/brand/MondaiyCoffee-Social-GitHub-Social-Preview-B-1280x640.png
@@ -39,6 +39,7 @@
 /images/brand/MondaiyCoffee-Social-LinkedIn-Company-Cover-B-1128x191.png
 /images/brand/MondaiyCoffee-Social-Wide-Banner-B-2560x800.png
 /images/brand/MondaiyCoffee-Social-X-Header-B-1500x500.png
+/images/mondaiycoffee-share.jpg
 /index.xml
 /js/checkin.js
 /js/copy-prompt.js
