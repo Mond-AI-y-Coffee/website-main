@@ -14,16 +14,29 @@ Run from the repo root after `hugo --minify`:
 Python 3 standard library only (runs on the Actions runner's system Python).
 Exit status 0 = all good, 1 = at least one page failed (each is named on stderr).
 
+Two families of page since the swap (issue #33): the site at its main addresses (the
+rocket design, which until then was a test copy under /new/) and its plain copy under /bh/.
+
 What it asserts, for every .html file under public/ except redirect pages
 (a <meta http-equiv=refresh> page, e.g. about.html -> /about/):
 
   1. exactly one <h1> with non-empty text   (a known-two-h1 allowlist is below)
   2. a non-empty <title>
-  3. enough body text in the page's content container (thresholds below)
-  3a. every /new/ page has exactly one <main> (issue #28: the landmark and the skip
+  3. enough body text in the page's content container (thresholds below): on a main
+     page its <article> (the page that slides in), or its <main> on the few pages that
+     have no article (home, 404, Check In: MAIN_ONLY below); on a /bh/ page its <body>
+  3a. every main page has exactly one <main> (issue #28: the landmark and the skip
      link's target; a second one, or none, means top.html/bottom.html went wrong)
   4. for content pages (notes, projects, members), text from the source .md file
-     actually appears in each built copy: main, /new/ and /bh/.
+     actually appears in both built copies: main and /bh/.
+
+Redirect pages are exempt from 1-4 by an explicit rule (issue #33), and checked instead:
+  5. every redirect page has a canonical link, says noindex, and its refresh goes to the
+     same page as its canonical. Two kinds: Hugo's alias pages (/about.html and friends)
+     and the forwarding pages at the old /new/... addresses and /new-paper/ (written by
+     layouts/partials/forward/publish.html). Under those old prefixes there may be ONLY
+     forwarding pages, and each also carries a visible link to its target.
+     (That every old /new/ page HAS a forwarder is check_addresses.py's job.)
 
 Hugo's --minify drops attribute quotes and optional end tags (</p>, </li>), so this
 uses html.parser rather than regexes, and compares text, not markup.
@@ -43,8 +56,8 @@ CONTENT = os.path.join(HUGO, "content")
 # Pages that today have more than one <h1>. They are allowed for now (so the check can
 # go live) but each is named here on purpose: fix the page, then delete its line. When an
 # allowlisted page turns out clean the script says so, so stale lines get noticed.
-# Keys are the address WITHOUT the /new/ or /bh/ prefix; the entry covers all three
-# families (a page that has two h1 on the live site has them in the copies too).
+# Keys are the address WITHOUT the /bh/ prefix; the entry covers both families (a page
+# that has two h1 on the site has them in the plain copy too).
 # Empty since issue #30: Check In and the five pages with a "# " line in their markdown were fixed at
 # the source. A new entry here should be rare and say why, e.g. {"/notes/2026-01-05/"}. (set(), not {}:
 # an empty {} is a dict, and the stale-entry note below subtracts sets.)
@@ -53,14 +66,23 @@ TWO_H1_ALLOWED = set()
 # ── Thresholds (measured on the build of origin/main 81e5181, see --stats) ────────────
 # Body text = words in the content container, not counting the h1 itself, scripts,
 # styles, svg. Blank pages have ~0; the smallest healthy page measured is listed here.
+# (Before the swap, issue #33, "main" was the old design on <main> at 5 words and the
+# rocket pages were "new" at 10; the rocket pages are now "main" and keep the 10.)
 MIN_BODY_WORDS = {
-    "main": 5,    # <main>. Smallest real page: 8 words, a "Pre-read coming soon." note
-    "new": 10,    # <article>. Smallest real page: 16 words (a short member card)
+    "main": 10,   # <article>. Smallest real page: 10 words (a short member card, /members/demitrus-jones/;
+                  # 16 until issue #33 dropped the five-word "This page on the current site" link)
     "bh": 5,      # <body> above the footer rule. Smallest real page: 8 words (a member card)
 }
-# The /new/ home page is the one rocket page with no <article>; it is checked on its <main>
-# (issue #28; until then on <body>, which also counted the menu and footer words).
-NEW_HOME = "/new/index.html"
+# Main pages with no <article>, checked on their <main> instead, each with its own floor.
+# The home page (issue #28; until then on <body>, which also counted the menu and footer
+# words) and the two pages of their own with no side trip: 404 and Check In (issue #33).
+MAIN_ONLY = {
+    "/index.html": 10,
+    "/404.html": 5,
+    "/checkin/index.html": 5,
+}
+# Old addresses that may hold only forwarding pages (issue #33). See 5. above.
+FORWARD_PREFIXES = ("/new/", "/new-paper/")
 
 SKIP_TAGS = {"script", "style", "svg", "template", "noscript"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
@@ -83,11 +105,23 @@ class Page(HTMLParser):
         self._h1_buf = None
         self.before_hr = []   # body text up to the first <hr> (the /bh/ footer starts there)
         self._seen_hr = False
+        self.refresh_to = None   # for redirect pages: where the refresh, the canonical and the links go
+        self.canonical = None
+        self.robots = ""
+        self.links = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "meta" and "refresh" in (a.get("http-equiv") or "").lower():
             self.refresh = True
+            m = re.search(r"url\s*=\s*(\S+)", a.get("content") or "", re.I)
+            self.refresh_to = m.group(1).strip("'\"") if m else None
+        if tag == "meta" and (a.get("name") or "").lower() == "robots":
+            self.robots = (a.get("content") or "").lower()
+        if tag == "link" and "canonical" in (a.get("rel") or "").lower().split():
+            self.canonical = a.get("href")
+        if tag == "a" and a.get("href"):
+            self.links.append(a["href"])
         if tag == "hr":
             self._seen_hr = True
         if tag in SKIP_TAGS:
@@ -132,18 +166,35 @@ def words(text):
 
 
 def family(addr):
-    if addr.startswith("/new/"):
-        return "new"
-    if addr.startswith("/bh/"):
-        return "bh"
-    return "main"
+    return "bh" if addr.startswith("/bh/") else "main"
 
 
 def strip_family(addr):
-    for p in ("/new", "/bh"):
-        if addr.startswith(p + "/"):
-            return addr[len(p):]
-    return addr
+    return addr[len("/bh"):] if addr.startswith("/bh/") else addr
+
+
+def url_path(u):
+    """The path of an address, absolute or root-relative: "https://x.com/about/" -> "/about/"."""
+    return re.sub(r"^[a-z]+://[^/]+", "", u or "", flags=re.I) or "/"
+
+
+def check_redirect(shown, p, forward):
+    """Rule 5: a redirect page is well formed. Returns a list of problems."""
+    out = []
+    if not p.canonical:
+        out.append("%s: redirect page with no canonical link" % shown)
+    if "noindex" not in p.robots:
+        out.append("%s: redirect page does not say noindex" % shown)
+    if not p.refresh_to:
+        out.append("%s: refresh with no url" % shown)
+    elif p.canonical and url_path(p.refresh_to) != url_path(p.canonical):
+        out.append("%s: refresh goes to %s but the canonical is %s" % (shown, p.refresh_to, p.canonical))
+    if forward:
+        if not p.refresh_to or url_path(p.refresh_to).startswith(FORWARD_PREFIXES):
+            out.append("%s: a forwarding page must go to a main address, not %r" % (shown, p.refresh_to))
+        if p.refresh_to and url_path(p.refresh_to) not in [url_path(h) for h in p.links]:
+            out.append("%s: forwarding page has no visible link to %s" % (shown, p.refresh_to))
+    return out
 
 
 # ── Source content files ─────────────────────────────────────────────────────────────
@@ -212,9 +263,9 @@ def main():
 
     errors, notes = [], []
     parsed = {}      # address -> Page, for the source comparison
-    counts = {"main": 0, "new": 0, "bh": 0}
-    redirects = {"main": 0, "new": 0, "bh": 0}
-    smallest = {"main": (10**9, ""), "new": (10**9, ""), "bh": (10**9, "")}
+    counts = {"main": 0, "bh": 0}
+    redirects = {"alias": 0, "forward": 0}
+    smallest = {"main": (10**9, ""), "bh": (10**9, "")}
     allowed_seen = set()
 
     for root, _dirs, files in os.walk(PUBLIC):
@@ -226,12 +277,19 @@ def main():
             fam = family(addr)
             p = Page()
             p.feed(open(full, encoding="utf-8", errors="replace").read())
+            shown = addr[:-len("index.html")] if addr.endswith("/index.html") else addr
+            forward = addr.startswith(FORWARD_PREFIXES)
+            # 5. redirect pages: exempt from the content rules, checked for their shape instead
             if p.refresh:
-                redirects[fam] += 1
+                redirects["forward" if forward else "alias"] += 1
+                errors.extend(check_redirect(shown, p, forward))
+                continue
+            if forward:
+                errors.append("%s: a real page under an old /new/ address; only forwarding pages belong there"
+                              % shown)
                 continue
             counts[fam] += 1
             parsed[addr] = p
-            shown = addr[:-len("index.html")] if addr.endswith("/index.html") else addr
 
             # 1. exactly one non-empty <h1>
             if len(p.h1s) == 1 and p.h1s[0]:
@@ -251,12 +309,11 @@ def main():
                 errors.append("%s: empty or missing <title>" % shown)
 
             # 3. body text in the content container
-            if fam == "main":
-                box, label = "main", "<main>"
-            elif fam == "bh":
+            floor = MIN_BODY_WORDS[fam]
+            if fam == "bh":
                 box, label = "body", "<body>"
-            elif addr == NEW_HOME:
-                box, label = "main", "<main>"
+            elif addr in MAIN_ONLY:
+                box, label, floor = "main", "<main>", MAIN_ONLY[addr]
             else:
                 box, label = "article", "<article>"
             if box in ("main", "article") and not p.has[box]:
@@ -266,11 +323,11 @@ def main():
                 # /bh/ pages end in a boilerplate footer after an <hr>; count only what is above it,
                 # otherwise a blank /bh/ page would still show ~35 footer words.
                 n = len(words(" ".join(p.before_hr if fam == "bh" else p.text[box])))
-                if n < MIN_BODY_WORDS[fam]:
+                if n < floor:
                     errors.append("%s: only %d words of body text in %s, need at least %d"
-                                  % (shown, n, label, MIN_BODY_WORDS[fam]))
-            # 3a. one main landmark on every /new/ page
-            if fam == "new" and p.n_main != 1:
+                                  % (shown, n, label, floor))
+            # 3a. one main landmark on every main page
+            if fam == "main" and p.n_main != 1:
                 errors.append("%s: %d <main> elements, expected exactly one" % (shown, p.n_main))
             if n < smallest[fam][0]:
                 smallest[fam] = (n, shown)
@@ -283,7 +340,7 @@ def main():
     # 4. source text appears in every built copy
     checked = 0
     for section, slug, title, runs in content_sources():
-        for prefix in ("", "/new", "/bh"):
+        for prefix in ("", "/bh"):
             addr = "%s/%s/%s/index.html" % (prefix, section, slug)
             shown = addr[:-len("index.html")]
             p = parsed.get(addr)
@@ -292,11 +349,11 @@ def main():
                               % (shown, section, slug))
                 continue
             checked += 1
-            box = "body" if prefix == "/bh" else ("main" if prefix == "" else "article")
+            box = "body" if prefix == "/bh" else "article"
             hay = words(" ".join(p.text[box]) + " " + " ".join(p.h1s) + " " + p.title)
-            # The live and /bh/ note pages are headed with the date, not the front-matter title
-            # (e.g. "A Community Project"); only /new/ shows it. So notes check it on /new/ only.
-            title_shown = section != "notes" or prefix == "/new"
+            # The /bh/ note pages are headed with the date, not the front-matter title
+            # (e.g. "A Community Project"); the main page shows it. So notes check it on main only.
+            title_shown = section != "notes" or prefix == ""
             if title and title_shown and not contains_run(hay, words(title)):
                 errors.append("%s: the title from the source (%r) is not on the page" % (shown, title))
             for run in runs:
@@ -304,12 +361,12 @@ def main():
                     errors.append("%s: source text %r from content/%s/%s.md is not on the page"
                                   % (shown, " ".join(run), section, slug))
 
-    print("check_content: %d main, %d /new/, %d /bh/ pages checked (%d redirect pages skipped: %d/%d/%d); "
-          "%d source-vs-built comparisons"
-          % (counts["main"], counts["new"], counts["bh"], sum(redirects.values()),
-             redirects["main"], redirects["new"], redirects["bh"], checked))
+    print("check_content: %d main, %d /bh/ pages checked; %d redirect pages checked as redirects "
+          "(%d aliases, %d forwarding pages at old /new/ addresses); %d source-vs-built comparisons"
+          % (counts["main"], counts["bh"], sum(redirects.values()),
+             redirects["alias"], redirects["forward"], checked))
     if stats:
-        for fam in ("main", "new", "bh"):
+        for fam in ("main", "bh"):
             print("  smallest body, %-4s: %d words (%s)" % (fam, smallest[fam][0], smallest[fam][1]))
     for n in notes:
         print(n)
