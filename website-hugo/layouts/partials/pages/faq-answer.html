@@ -1,0 +1,10 @@
+{{/* One FAQ answer from data/faq.yaml (issue #30), ready to draw and ready for search. Takes the entry.
+     Returns html (the answer as it shows on the page: the {params} filled in, inline links kept, the whole
+     answer one link when answer_link is set) and text (the same words, plain: no markup, entities turned
+     back into characters, for the FAQPage data, which jsonify then quotes exactly once). */}}
+{{ $a := .answer }}
+{{ range slice "meeting_time" "venue_name" "venue_address" "venue_map" }}
+  {{ $a = replace $a (printf "{%s}" .) (htmlEscape (index site.Params .)) }}
+{{ end }}
+{{ with .answer_link }}{{ $a = printf `<a href="%s">%s</a>` . $a }}{{ end }}
+{{ return dict "html" ($a | safeHTML) "text" ($a | plainify | htmlUnescape | strings.TrimSpace) }}

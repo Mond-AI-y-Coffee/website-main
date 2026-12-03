@@ -7,7 +7,7 @@
 {{ $days := slice }}{{ range $sec.RegularPages }}{{ $days = $days | append (string .Params.presentation_date) }}{{ end }}
 {{ $sorted := slice }}{{ range sort ($days | uniq) "value" "desc" }}{{ $d := . }}{{ range $sec.RegularPages }}{{ if eq (string .Params.presentation_date) $d }}{{ $sorted = $sorted | append . }}{{ end }}{{ end }}{{ end }}
 {{ range $sorted }}
-<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a>{{ with .Params.presentation_date }}, {{ (time .).Format "January 2, 2006" }}{{ end }}{{ if eq .Params.project_type "holiday" }} (no meeting){{ end }}</li>
+<li><a href="{{ partial "bh/url.html" . }}">{{ (.Params.short_title | default .Title) }}</a>{{ with .Params.presentation_date }}, {{ (time .).Format "January 2, 2006" }}{{ end }}{{ if eq .Params.project_type "holiday" }} (no meeting){{ end }}</li>
 {{ end }}
 </ul>
 {{ partial "bh/bottom.html" (dict "page" $sec) }}

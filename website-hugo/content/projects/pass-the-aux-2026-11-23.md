@@ -1,5 +1,7 @@
 ---
-title: "Pass the Aux"
+title: "Pass the Aux: November 23, 2026"
+short_title: "Pass the Aux"
+description: "Thanksgiving week, with an open floor: anyone could share what they were making, breaking or thinking about."
 members: []
 project_type: "pass_the_aux"
 presentation_date: "2026-11-23"

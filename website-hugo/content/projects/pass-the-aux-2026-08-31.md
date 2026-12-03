@@ -1,5 +1,7 @@
 ---
-title: "Pass the Aux"
+title: "Pass the Aux: August 31, 2026"
+short_title: "Pass the Aux"
+description: "The room talked digital employee twins, who owns what, the best ways to let the robots dream, and how AI may evolve differently across countries and cultures."
 members: []
 project_type: "pass_the_aux"
 presentation_date: "2026-08-31"

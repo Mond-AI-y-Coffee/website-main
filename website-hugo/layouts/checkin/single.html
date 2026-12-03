@@ -1,4 +1,7 @@
-{{ define "hero" }}{{ end }}
+{{/* No page header: the scanner's own heading (h1.checkin__title, below) is the page's one h1 (issue #30).
+     The block must not be empty: Go templates ignore an empty redefinition, so "hero" fell back to
+     partials/hero.html and the page had two h1. */}}
+{{ define "hero" }}{{ "" }}{{ end }}
 
 {{ define "main" }}
 <div class="checkin">

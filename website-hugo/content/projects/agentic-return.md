@@ -8,7 +8,7 @@ presentation_date: "2026-11-02"
 presentation_time: ""
 ---
 
-# Mond(AI)y Coffee — Speaker Pre-Read
+## Mond(AI)y Coffee — Speaker Pre-Read
 
 **Date:** Monday, November 2, 2026  
 **Speaker:** Chikamso Anayor Achu — Founder, Agentic Return  

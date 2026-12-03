@@ -5,12 +5,12 @@
 {{ with $m.names }}<p>With {{ . }}.</p>{{ end }}
 {{ if gt (len $m.projects) 1 }}
 <ul>
-{{ range $m.projects }}<li><a href="#{{ .File.ContentBaseName }}">{{ .Title }}</a></li>{{ end }}
+{{ range $m.projects }}<li><a href="#{{ .File.ContentBaseName }}">{{ (.Params.short_title | default .Title) }}</a></li>{{ end }}
 {{ if $hasRecap }}<li><a href="#meeting-notes">Meeting notes</a></li>{{ end }}
 </ul>
 {{ end }}
 {{ range $m.projects }}
-<h2 id="{{ .File.ContentBaseName }}"><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></h2>
+<h2 id="{{ .File.ContentBaseName }}"><a href="{{ partial "bh/url.html" . }}">{{ (.Params.short_title | default .Title) }}</a></h2>
 <p><em>{{ if eq .Params.project_type "holiday" }}No meeting{{ else }}Pre-read{{ end }}</em></p>
 {{/* issue #29: the gist and a link; the full text lives once, on the pre-read's own page */}}
 {{ with partial "pre-read-gist.html" . }}{{ partial "bh/plain.html" (dict "html" . "demote" true) }}{{ end }}
