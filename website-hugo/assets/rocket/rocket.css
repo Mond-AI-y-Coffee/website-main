@@ -371,6 +371,25 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
   .foot__egg { height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .foot--ground { transition: none !important; } }
+
+/* issue #20: point at the egg, or at its ATDC line, and it rocks on its base like an egg nudged on a table:
+   a big tip, smaller and smaller swings back, then still. It plays once each time; it never loops.
+   On the ground the footer lets clicks fall through (pointer-events: none), so the egg alone takes them back:
+   it is 19px wide and sits clear of the patch, so it cannot catch a tap meant for the menu or the cup. */
+.foot--ground .foot__egg { pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .foot__egg { transform-origin: 50% 92%; }   /* the bottom of the egg, just above its shadow */
+  .foot__l:hover .foot__egg, .foot__l:has(:focus-visible) .foot__egg { animation: egg-wobble .9s cubic-bezier(.3, 0, .3, 1) both; }
+}
+@keyframes egg-wobble {
+  0%   { transform: rotate(0); }
+  16%  { transform: rotate(-16deg); }
+  36%  { transform: rotate(11deg); }
+  54%  { transform: rotate(-6deg); }
+  70%  { transform: rotate(3deg); }
+  85%  { transform: rotate(-1deg); }
+  100% { transform: rotate(0); }
+}
 /* ── end of the footer block ── */
 
 /* ── Brand page: the colour dots. rocket/strip.html drops classes, so they are found by data-swatch ── */
