@@ -393,22 +393,42 @@
   let lastY = scrollY, lastT = performance.now(), thrust = 0, lift = 40, tick = 0;
   const NOTES = [[.004, 'on the pad'], [.12, 'liftoff!'], [.5, 'climbing'], [.72, 'leaving the atmosphere'], [.93, 'almost there'], [2, 'orbit']];
 
+  /* issue #31: the loop rests when nothing moves. While the page or the cup is moving it runs every frame,
+     exactly as before. Once everything has settled it either sleeps (on the pad, where the flames are out,
+     or with reduced motion, where nothing bobs or flickers) or cruises: one frame per flame redraw, about
+     nine a second, which is all the stop-motion flames and the slow bob need. Anything that can set the cup
+     moving wakes it: a scroll anywhere (the page or a side trip), a resize, a slide, a tab coming back. */
+  let raf = 0, nap = 0, cruising = false, resumed = true, frameDt = 1000 / 60;
+  function wake() {
+    clearTimeout(nap); nap = 0;
+    if (raf && !cruising) return;                                          // already running every frame
+    cruising = false; resumed = true; raf ||= requestAnimationFrame(loop);
+  }
   function loop(now) {
-    const dt = Math.max(1, now - lastT); lastT = now;
+    raf = 0;
+    /* after a rest, count the first frame as one ordinary frame, so a scroll that wakes the cup pushes it as hard as before */
+    const dt = resumed ? frameDt : Math.max(1, now - lastT); lastT = now;
+    if (!resumed && !cruising) frameDt = Math.min(50, Math.max(4, dt));
+    const n = cruising ? dt / frameDt : 1, ease = a => n === 1 ? a : 1 - Math.pow(1 - a, n);   // a cruise step stands in for n frames
+    resumed = false;
     const y = scrollY, s = scroller(), v = (s - lastS) / dt * 1000; lastS = s; lastY = y;   // px per second
     const p = state.dir === 'up' ? 1 - y / maxScroll() : y / maxScroll(); // 0 at the pad
     const away = state.dir === 'up' ? v < 0 : v > 0;                     // travelling away from the pad
-    boost *= .965;
+    boost *= Math.pow(.965, n);
     const want = Math.max(boost, Math.min(1, Math.abs(v) / 1600) * (away || open ? 1 : .35));
-    thrust += (want - thrust) * (want > thrust ? .35 : .06);
+    thrust += (want - thrust) * ease(want > thrust ? .35 : .06);
 
     const onPad = state.dir === 'up' && p < .004 && !open && boost < .05;
     const still = calm.matches || state.flame === 'still';
     const bob = onPad || calm.matches ? 0 : Math.sin(now / 900) * 5;
     const target = onPad ? dockH - 9 : innerHeight * (.15 + thrust * .05) + bob;
-    lift += (target - lift) * .12;
+    lift += (target - lift) * ease(.12);
     const wantBig = state.dir === 'up' && !open ? Math.max(0, 1 - p / .06) : 0;   // full size on the pad, lane size once away
-    big += (wantBig - big) * (calm.matches ? 1 : .1);
+    big += (wantBig - big) * (calm.matches ? 1 : ease(.1));
+    /* settled: no scroll this frame, the boost spent, the cup where it is heading (give or take the bob), no turn playing */
+    const settled = v === 0 && boost < .002 && Math.abs(want - thrust) < .002 && Math.abs(wantBig - big) < .001 && now > turnEnd && Math.abs(target - lift) < (bob ? 1 : .05);
+    const sleepy = settled && bob === 0 && (onPad || still);              // nothing on screen will change until something wakes it
+    if (sleepy) { lift = target; big = wantBig; tick = 0; }               // land exactly, and draw this last frame in full
     rocket.style.setProperty('--grow', (1 + (padScale - 1) * big).toFixed(3));
     rocket.style.setProperty('--dx', (padDx * big).toFixed(1) + 'px');
     rocket.style.setProperty('--lift', lift.toFixed(1) + 'px');
@@ -440,7 +460,13 @@
       const label = boost > .3 ? 'whoosh' : open ? 'side trip' : state.dir === 'up' ? NOTES.find(n => p < n[0])[1] : (Math.abs(v) > 60 ? 'whoosh' : 'hovering');
       if (note.textContent !== label) note.textContent = label;
     }
-    requestAnimationFrame(loop);
+    if (sleepy) return;                                                    // asleep until wake()
+    if (settled) { cruising = true; nap = setTimeout(() => { nap = 0; raf = requestAnimationFrame(loop); }, Math.max(0, 112 - (now - tick))); return; }
+    cruising = false; raf = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  addEventListener('scroll', wake, { capture: true, passive: true });     // capture: a side trip's own scrolling counts too
+  addEventListener('resize', wake); addEventListener('pageshow', wake); document.fonts?.ready.then(wake);
+  document.addEventListener('visibilitychange', wake); calm.addEventListener?.('change', wake);
+  new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['class'] });   // a slide in or out ("away") changes the note and the cup's size
+  wake();
 })();
