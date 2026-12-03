@@ -6,8 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ .title }}</title>
-{{/* A test copy: keep it out of search and point at the real page. */}}
-<meta name="robots" content="noindex, nofollow">
+{{/* A test copy: keep it out of search and point at the real page.
+     Swap (#33): when /new/ becomes the site, the default below becomes "index, follow". Leave the second line:
+     it keeps pages marked noindex: true in front matter (Check In, the holiday notices; issue #30) out of search. */}}
+{{- $robots := "noindex, nofollow" -}}
+{{- if and .page.Params.noindex (not (hasPrefix $robots "noindex")) }}{{ $robots = "noindex, follow" }}{{ end }}
+<meta name="robots" content="{{ $robots }}">
 <link rel="canonical" href="{{ .canonical }}">
 {{ partial "seo/head.html" . }}
 <link rel="icon" type="image/png" sizes="96x96" href="{{ partial "rocket/url.html" site.Home }}img/patch-icon.png">
