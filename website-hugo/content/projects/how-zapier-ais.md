@@ -7,7 +7,7 @@ presentation_time: ""
 draft: false
 ---
 
-Brad Smith — Head of Startups and Investor Partnerships at Zapier — will present **How Zapier AIs** at Mond(ai)y Coffee on Monday, August 3.
+Brad Smith — Head of Startups and Investor Partnerships at Zapier — will present **How Zapier AIs** at Mond(AI)y Coffee on Monday, August 3.
 
 ## What are you building?
 

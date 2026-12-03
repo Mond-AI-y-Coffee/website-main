@@ -7,6 +7,6 @@ presentation_time: ""
 draft: false
 ---
 
-Errol Kendall and Kolin Simon are co-hosting this week's Mond(ai)y Coffee.
+Errol Kendall and Kolin Simon are co-hosting this week's Mond(AI)y Coffee.
 
 Bring what you're building, breaking, or curious about. The morning will stay conversational and builder-focused, with room for demos, questions, and shared experiments from the group.

@@ -7,7 +7,7 @@ presentation_time: ""
 draft: false
 ---
 
-Adam Gautsch — Builder & Community Organizer at ATDC at Georgia Tech — will present **How I AI** at Mond(ai)y Coffee on Monday, September 21. The first half walks one real project through his setup; the second half is an open floor, so bring your own.
+Adam Gautsch — Builder & Community Organizer at ATDC at Georgia Tech — will present **How I AI** at Mond(AI)y Coffee on Monday, September 21. The first half walks one real project through his setup; the second half is an open floor, so bring your own.
 
 ## What are you building?
 

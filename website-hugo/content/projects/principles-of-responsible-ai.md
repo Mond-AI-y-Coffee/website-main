@@ -7,4 +7,4 @@ presentation_time: ""
 draft: false
 ---
 
-Jonathan Kyle will present **Principles of Responsible AI** at Mond(ai)y Coffee on Monday, September 14.
+Jonathan Kyle will present **Principles of Responsible AI** at Mond(AI)y Coffee on Monday, September 14.

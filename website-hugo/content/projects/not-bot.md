@@ -7,7 +7,7 @@ presentation_time: ""
 draft: false
 ---
 
-Ken Griggs — Founder & CEO of Julia.social — will present **Not.Bot** at Mond(ai)y Coffee on Monday, July 27.
+Ken Griggs — Founder & CEO of Julia.social — will present **Not.Bot** at Mond(AI)y Coffee on Monday, July 27.
 
 ## What are you building?
 

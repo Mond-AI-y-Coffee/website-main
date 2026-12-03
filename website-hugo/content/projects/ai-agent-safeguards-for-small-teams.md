@@ -57,4 +57,4 @@ I'll share a lightweight version of the agent security framework we run in our o
 
 ---
 
-*Mond(ai)y Coffee · mondaiycoffee.com*
+*Mond(AI)y Coffee · mondaiycoffee.com*

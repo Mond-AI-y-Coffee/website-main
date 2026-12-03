@@ -52,4 +52,4 @@ Should I start with a reviewed question bank, or generate questions on demand an
 
 My current plan is to put the grade and a rubric in the prompt. Alternatives I haven't committed to include a second model rating each question, using a curriculum standard as a reference, adapting to the player, or human review of a pre-built bank. The design doc also lists a topic allowlist per villain, a content filter, a cache, and an offline fallback bank.
 
-*Mond(ai)y Coffee · mondaiycoffee.com*
+*Mond(AI)y Coffee · mondaiycoffee.com*

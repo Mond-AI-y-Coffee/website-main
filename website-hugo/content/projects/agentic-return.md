@@ -8,7 +8,7 @@ presentation_date: "2026-11-02"
 presentation_time: ""
 ---
 
-# Mond(ai)y Coffee — Speaker Pre-Read
+# Mond(AI)y Coffee — Speaker Pre-Read
 
 **Date:** Monday, November 2, 2026  
 **Speaker:** Chikamso Anayor Achu — Founder, Agentic Return  
@@ -41,4 +41,4 @@ I think once everyone has access to pretty much the same AI intelligence, the bi
 ### If we only discuss one thing, it should be:
 The biggest challenge with enterprise AI adoption is figuring out the ROI—what are we actually getting back from all this spending?
 
-*Mond(ai)y Coffee · mondaiycoffee.com*
+*Mond(AI)y Coffee · mondaiycoffee.com*

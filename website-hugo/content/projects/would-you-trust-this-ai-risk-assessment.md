@@ -7,7 +7,7 @@ presentation_time: ""
 draft: false
 ---
 
-DeMeakey Williams Sr. — Founder & CEO of Global AI Risk® / Crane Consulting and Technology Solutions — will present **Would You Trust This AI Risk Assessment?** at Mond(ai)y Coffee on Monday, October 5.
+DeMeakey Williams Sr. — Founder & CEO of Global AI Risk® / Crane Consulting and Technology Solutions — will present **Would You Trust This AI Risk Assessment?** at Mond(AI)y Coffee on Monday, October 5.
 
 ## What are you building?
 

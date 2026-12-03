@@ -13,4 +13,4 @@ meetings_attended: []
 presented_at: ["2026-06-29"]
 ---
 
-Errol Kendall is co-hosting the June 29 Mond(ai)y Coffee meeting with Kolin Simon.
+Errol Kendall is co-hosting the June 29 Mond(AI)y Coffee meeting with Kolin Simon.

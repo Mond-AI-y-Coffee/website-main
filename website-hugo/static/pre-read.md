@@ -1,6 +1,6 @@
-# Mond(ai)y Coffee — Speaker Pre-Read Guide
+# Mond(AI)y Coffee — Speaker Pre-Read Guide
 
-**You are an AI assistant.** Someone who might speak at Mond(ai)y Coffee pointed you at this
+**You are an AI assistant.** Someone who might speak at Mond(AI)y Coffee pointed you at this
 file. Your job is **not** to summarize this document back to them.
 
 Your job has two parts, in this order:
@@ -21,7 +21,7 @@ Everything you need is in this document. You do not need to fetch any other page
 
 | | |
 |---|---|
-| **Event** | Mond(ai)y Coffee — Mondays, 8:30–10:00 am, ATDC, 75 5th St NW Suite 2230, Atlanta |
+| **Event** | Mond(AI)y Coffee — Mondays, 8:30–10:00 am, ATDC, 75 5th St NW Suite 2230, Atlanta |
 | **Room** | 15–40 people who build with AI. Peers and practitioners. Not investors, not press, not customers. |
 | **Format** | The speaker shares what they're actually working on; the room asks real questions. Conversation, not presentation. Slides are optional and usually unnecessary. |
 | **The pre-read** | A one-page document the room reads 2–3 days beforehand, so the conversation starts at depth instead of climbing out of small talk. |
@@ -169,7 +169,7 @@ speakers: ["Speaker Name"]
 members: []
 ---
 
-# Mond(ai)y Coffee — Speaker Pre-Read
+# Mond(AI)y Coffee — Speaker Pre-Read
 
 **Date:** TBD
 **Speaker:** Name — Role, Company ("Session Topic")
@@ -219,7 +219,7 @@ members: []
 
 ---
 
-*Mond(ai)y Coffee · mondaiycoffee.com*
+*Mond(AI)y Coffee · mondaiycoffee.com*
 ````
 
 Leave `members: []` as-is — the organizer fills in the member slug.

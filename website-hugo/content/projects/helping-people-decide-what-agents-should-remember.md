@@ -41,4 +41,4 @@ The problem isn't just what an agent can remember. It's what a person needs to u
 
 What must a person understand—and explicitly authorize—before a convention from one conversation guides future agent work?
 
-*Mond(ai)y Coffee · mondaiycoffee.com*
+*Mond(AI)y Coffee · mondaiycoffee.com*

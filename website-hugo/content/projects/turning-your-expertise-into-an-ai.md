@@ -7,7 +7,7 @@ presentation_time: ""
 draft: false
 ---
 
-Ximon Zhu — Founder of Numobility — will present **Turning Your Expertise Into an AI** at an upcoming Mond(ai)y Coffee. The date is being scheduled.
+Ximon Zhu — Founder of Numobility — will present **Turning Your Expertise Into an AI** at an upcoming Mond(AI)y Coffee. The date is being scheduled.
 
 Ximon is building AI decision-support for transportation agencies under a USDOT SBIR, translating deep domain expertise into systems that reason and decide. He'll talk through what it takes to turn what you know into an AI.
 
