@@ -12,12 +12,15 @@
         {{ .Content | replaceRE `<h[1-6][^>]*>\s*Meeting Notes\s*</h[1-6]>` "" | safeHTML }}
       </section>
       {{ end }}
+      {{/* issue #29: each pre-read has one home, its own page. A Monday carries the gist (partials/pre-read-gist.html:
+           its description or first paragraph, copied) and a link there, not the whole text a second time. */}}
       {{ range $m.projects }}{{ if .Content }}{{ $any = true }}
-      {{ $prefix := printf "%s-" .File.ContentBaseName }}
-      <section class="stack" id="{{ .File.ContentBaseName }}">
-        <p class="hand kicker">{{ if eq .Params.project_type "pass_the_aux" }}the invitation{{ else if eq .Params.project_type "holiday" }}no meeting{{ else }}the pre-read{{ end }}</p>
+      {{ $type := .Params.project_type }}
+      <section class="stack gist" id="{{ .File.ContentBaseName }}">
+        <p class="hand kicker">{{ if eq $type "pass_the_aux" }}the invitation{{ else if eq $type "holiday" }}no meeting{{ else }}the pre-read{{ end }}</p>
         {{ if gt (len $m.projects) 1 }}<h2>{{ .Title }}</h2>{{ end }}
-        {{ .Content | replaceRE `id="([^"]+)"` (printf `id="%s${1}"` $prefix) | replaceRE `href="#([^"]+)"` (printf `href="#%s${1}"` $prefix) | safeHTML }}
+        {{ partial "pre-read-gist.html" . | safeHTML }}
+        <p class="gist__go"><a href="{{ partial "rocket/url.html" . }}">{{ if eq $type "pass_the_aux" }}Read the invitation{{ else if eq $type "holiday" }}Read the notice{{ else }}Read the pre-read{{ end }}{{ if gt (len $m.projects) 1 }}: {{ .Title }}{{ end }} →</a></p>
       </section>
       {{ end }}{{ end }}
       {{ if not $any }}<section class="stack"><p>Nothing was written up for this Monday.</p></section>{{ end }}

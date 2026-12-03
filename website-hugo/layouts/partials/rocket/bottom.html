@@ -1,8 +1,10 @@
 {{/* The bottom of every /new/ page: the menu, the star map, the rocket and the script. */}}
 {{- $home := partial "rocket/url.html" site.Home -}}
 {{- $u := dict -}}
-{{- range slice "speak" "about" "faq" "get-involved" "members" "notes" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
+{{- range slice "speak" "about" "faq" "get-involved" "members" "notes" "projects" -}}{{ with site.GetPage (printf "/%s" .) }}{{ $u = merge $u (dict .Path (partial "rocket/url.html" .)) }}{{ end }}{{- end -}}
 {{- $latest := index (where site.RegularPages "Section" "notes").ByDate.Reverse 0 -}}
+{{/* issue #28: the main landmark opened in top.html ends here; the dock is site navigation, not page content. */}}
+</main>
 <nav class="dock" id="dock" aria-label="Site">
   {{ partial "rocket/foot.html" "ground" }}
   <div class="menu-scrim" id="menu-scrim" hidden></div>
@@ -11,14 +13,19 @@
        Control" works by voice. The outline is drawn with the patch 100 across: a ring 8 out from it, running into a plate
        under it (ring and plate meet where the circle crosses the plate's top edge, y 100). The chevron after the name points
        up while the menu is shut (it rises from here) and down while it is open. */}}
-  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Mission Control menu" title="Mission Control: the menu (press M)">
+  {{/* issue #28: the menu is a native popover until rocket.js starts, so the patch opens it with scripts off (the browser
+       opens it, closes it on Esc or a tap outside, and puts its links next in the Tab order). rocket.js takes the popover
+       attributes off at once and runs the menu as before, so with scripts on nothing changes. aria-expanded is set there. */}}
+  <button type="button" class="dock__icon" id="dock-toggle" popovertarget="menu" aria-controls="menu" aria-label="Mission Control menu" title="Mission Control: the menu (press M)">
     <svg class="dock__plate" viewBox="-55 -12 210 144" aria-hidden="true" focusable="false"><path d="M20.6 100A58 58 0 1 1 79.4 100H147a5 5 0 0 1 5 5V124a5 5 0 0 1-5 5H-47a5 5 0 0 1-5-5V105a5 5 0 0 1 5-5Z"/></svg>
     <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
     <span class="dock__label" aria-hidden="true">Mission Control<i class="dock__chev"></i></span>
   </button>
-  {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key). */}}
-  <div class="menu" id="menu" role="dialog" aria-label="Menu" tabindex="-1" hidden>
-    <input class="menu__q" id="menu-q" type="search" placeholder="Find a Monday or a person" aria-label="Find a Monday or a person" autocomplete="off" spellcheck="false" enterkeyhint="go">
+  {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key).
+       Without scripts the search, the star map and the number keys cannot work, so rocket.css hides them, and the
+       line under the pad (menu__more) adds the two lists the keys only reach by script: every Monday and the pre-reads. */}}
+  <div class="menu" id="menu" role="dialog" aria-label="Menu" tabindex="-1" popover>
+    <input class="menu__q" id="menu-q" type="search" placeholder="Find a Monday, pre-read or person" aria-label="Find a Monday, pre-read or person" autocomplete="off" spellcheck="false" enterkeyhint="go">
     <div class="menu__hits" id="menu-hits" aria-live="polite" hidden></div>
     <div class="menu__keys" id="menu-keys">
       <a href="{{ index $u "/faq" }}" data-nav="faq" data-key="7"><kbd>7</kbd>FAQ</a>
@@ -31,6 +38,11 @@
       <a href="{{ $home }}#mondays" data-nav="mondays" data-key="2"><kbd>2</kbd>Mondays</a>
       <a href="{{ index $u "/speak" }}" data-nav="speak" data-key="3"><kbd>3</kbd>Speak</a>
     </div>
+    <p class="menu__more">
+      <a href="{{ index $u "/notes" }}">All Mondays</a>
+      {{/* the pre-reads list: drawn only once the projects section has a /new/ address (issue #29) */}}
+      {{ with index $u "/projects" }}<a href="{{ . }}">Pre-reads</a>{{ end }}
+    </p>
   </div>
 </nav>
 
@@ -55,6 +67,6 @@
   </div></div>
 </div>
 
-{{ with resources.Get "rocket/rocket.js" | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
+{{ with resources.Get "rocket/rocket.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
 </body>
 </html>

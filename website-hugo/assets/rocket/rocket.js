@@ -215,6 +215,9 @@
     if (e.target.closest('[data-next], .rocket__body')) { nextStop(); return; }
     const copy = e.target.closest('#copy-prompt'); if (copy) { copyPrompt(copy); return; }
     const a = e.target.closest('a[href]'); if (!a) return;
+    /* issue #28: "Skip to content" moves focus into <main> without scrolling or routing (as a #link it would scroll the
+       home page to its top, which is orbit); the next Tab lands on the page open now: the pad's first link, or a side trip's "back" */
+    if (a.classList.contains('skip')) { e.preventDefault(); const m = document.getElementById('main'); m.tabIndex = -1; m.focus({ preventScroll: true }); m.addEventListener('blur', () => m.removeAttribute('tabindex'), { once: true }); return; }
     if (a.classList.contains('star') && tapSelect(a, e)) return;
     /* only ordinary clicks on this site's own pages slide; everything else is left to the browser */
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin) return;
@@ -256,6 +259,9 @@
   /* the menu: the patch opens a panel with search on top and nine places laid out like a number pad */
   const menu = document.getElementById('menu'), menuQ = document.getElementById('menu-q'), menuHits = document.getElementById('menu-hits'),
     menuKeys = document.getElementById('menu-keys'), scrim = document.getElementById('menu-scrim'), coarse = matchMedia('(pointer: coarse)');
+  /* issue #28: the page arrives with the menu as a native popover, so it opens without scripts. From here the script runs
+     it, as it always has: no popover, shut, and the patch says so. */
+  menu.removeAttribute('popover'); dockBtn.removeAttribute('popovertarget'); menu.hidden = true; dockBtn.setAttribute('aria-expanded', 'false');
   let pool = null;
   function setMenu(on) {
     if (on === !menu.hidden) return;
@@ -270,6 +276,7 @@
     if (!SITE) { menuHits.innerHTML = '<p>Looking…</p>'; loadSite().then(search); return; }
     pool ||= [
       ...[...menuKeys.children].map(el => ({ t: el.lastChild.textContent.trim(), sub: 'page', u: el.getAttribute('href'), el })),
+      ...(SITE.prereads || []).map(p => ({ t: p.t, sub: ['pre-read', p.s, p.w].filter(Boolean).join(' · '), u: p.u })),   // issue #29: before the Mondays, so a title they share finds the full text first
       ...SITE.mondays.map(m => ({ t: m.t, sub: [m.s, m.w].filter(Boolean).join(' · '), u: m.u, more: m.u })),
       ...SITE.people.map(m => ({ t: m.n, sub: m.w, u: m.u })),
     ].map(x => ({ ...x, hay: [x.t, x.sub, x.more].join(' ').toLowerCase() }));
@@ -329,6 +336,12 @@
       placed.push([x, y]);
       Object.assign(stars[p.u] ||= { links: [] }, { x, y, d: 5 + (stars[p.u]?.links.length ? 2.5 : 0) + rnd() * 1.5, title: p.n, sub: p.w, o: .8, href: p.u });
     });
+    // pre-reads (issue #29): a small star beside the Monday it was for, or beside its speaker while it has no Monday
+    (SITE.prereads || []).forEach((p, i) => {
+      const by = stars[p.m] || stars[p.p[0]], a = i * 2.4; if (by?.x == null) return;
+      stars[p.u] = { x: by.x + Math.cos(a) * 2.4, y: by.y + Math.sin(a) * 3, d: 3.5, title: 'pre-read · ' + p.t, sub: [p.s, p.w].filter(Boolean).join(' · '), links: [p.m, ...p.p].filter(Boolean), o: .7, href: p.u };
+      [p.m, ...p.p].forEach(q => stars[q]?.links.push(p.u));
+    });
   }
   let picked = null, lastPointer = 'mouse';
   addEventListener('pointerdown', e => lastPointer = e.pointerType, true);
@@ -363,7 +376,7 @@
     }
     h += `<img class="here" src="${BASE}img/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
     chart.innerHTML = h; picked = null;
-    pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday and every person has one.</p>';
+    pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday, pre-read and person has one.</p>';
     forced = false; mapEl.showModal();
   }
   chart.addEventListener('pointerover', e => { const a = e.target.closest('.star'); if (a && e.pointerType !== 'touch') show(a.dataset.id); });
@@ -393,22 +406,42 @@
   let lastY = scrollY, lastT = performance.now(), thrust = 0, lift = 40, tick = 0;
   const NOTES = [[.004, 'on the pad'], [.12, 'liftoff!'], [.5, 'climbing'], [.72, 'leaving the atmosphere'], [.93, 'almost there'], [2, 'orbit']];
 
+  /* issue #31: the loop rests when nothing moves. While the page or the cup is moving it runs every frame,
+     exactly as before. Once everything has settled it either sleeps (on the pad, where the flames are out,
+     or with reduced motion, where nothing bobs or flickers) or cruises: one frame per flame redraw, about
+     nine a second, which is all the stop-motion flames and the slow bob need. Anything that can set the cup
+     moving wakes it: a scroll anywhere (the page or a side trip), a resize, a slide, a tab coming back. */
+  let raf = 0, nap = 0, cruising = false, resumed = true, frameDt = 1000 / 60;
+  function wake() {
+    clearTimeout(nap); nap = 0;
+    if (raf && !cruising) return;                                          // already running every frame
+    cruising = false; resumed = true; raf ||= requestAnimationFrame(loop);
+  }
   function loop(now) {
-    const dt = Math.max(1, now - lastT); lastT = now;
+    raf = 0;
+    /* after a rest, count the first frame as one ordinary frame, so a scroll that wakes the cup pushes it as hard as before */
+    const dt = resumed ? frameDt : Math.max(1, now - lastT); lastT = now;
+    if (!resumed && !cruising) frameDt = Math.min(50, Math.max(4, dt));
+    const n = cruising ? dt / frameDt : 1, ease = a => n === 1 ? a : 1 - Math.pow(1 - a, n);   // a cruise step stands in for n frames
+    resumed = false;
     const y = scrollY, s = scroller(), v = (s - lastS) / dt * 1000; lastS = s; lastY = y;   // px per second
     const p = state.dir === 'up' ? 1 - y / maxScroll() : y / maxScroll(); // 0 at the pad
     const away = state.dir === 'up' ? v < 0 : v > 0;                     // travelling away from the pad
-    boost *= .965;
+    boost *= Math.pow(.965, n);
     const want = Math.max(boost, Math.min(1, Math.abs(v) / 1600) * (away || open ? 1 : .35));
-    thrust += (want - thrust) * (want > thrust ? .35 : .06);
+    thrust += (want - thrust) * ease(want > thrust ? .35 : .06);
 
     const onPad = state.dir === 'up' && p < .004 && !open && boost < .05;
     const still = calm.matches || state.flame === 'still';
     const bob = onPad || calm.matches ? 0 : Math.sin(now / 900) * 5;
     const target = onPad ? dockH - 9 : innerHeight * (.15 + thrust * .05) + bob;
-    lift += (target - lift) * .12;
+    lift += (target - lift) * ease(.12);
     const wantBig = state.dir === 'up' && !open ? Math.max(0, 1 - p / .06) : 0;   // full size on the pad, lane size once away
-    big += (wantBig - big) * (calm.matches ? 1 : .1);
+    big += (wantBig - big) * (calm.matches ? 1 : ease(.1));
+    /* settled: no scroll this frame, the boost spent, the cup where it is heading (give or take the bob), no turn playing */
+    const settled = v === 0 && boost < .002 && Math.abs(want - thrust) < .002 && Math.abs(wantBig - big) < .001 && now > turnEnd && Math.abs(target - lift) < (bob ? 1 : .05);
+    const sleepy = settled && bob === 0 && (onPad || still);              // nothing on screen will change until something wakes it
+    if (sleepy) { lift = target; big = wantBig; tick = 0; }               // land exactly, and draw this last frame in full
     rocket.style.setProperty('--grow', (1 + (padScale - 1) * big).toFixed(3));
     rocket.style.setProperty('--dx', (padDx * big).toFixed(1) + 'px');
     rocket.style.setProperty('--lift', lift.toFixed(1) + 'px');
@@ -440,7 +473,13 @@
       const label = boost > .3 ? 'whoosh' : open ? 'side trip' : state.dir === 'up' ? NOTES.find(n => p < n[0])[1] : (Math.abs(v) > 60 ? 'whoosh' : 'hovering');
       if (note.textContent !== label) note.textContent = label;
     }
-    requestAnimationFrame(loop);
+    if (sleepy) return;                                                    // asleep until wake()
+    if (settled) { cruising = true; nap = setTimeout(() => { nap = 0; raf = requestAnimationFrame(loop); }, Math.max(0, 112 - (now - tick))); return; }
+    cruising = false; raf = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  addEventListener('scroll', wake, { capture: true, passive: true });     // capture: a side trip's own scrolling counts too
+  addEventListener('resize', wake); addEventListener('pageshow', wake); document.fonts?.ready.then(wake);
+  document.addEventListener('visibilitychange', wake); calm.addEventListener?.('change', wake);
+  new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['class'] });   // a slide in or out ("away") changes the note and the cup's size
+  wake();
 })();

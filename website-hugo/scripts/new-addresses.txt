@@ -87,6 +87,7 @@
 /new/notes/2026-11-16/
 /new/notes/2026-11-23/
 /new/notes/2026-11-30/
+/new/projects/
 /new/projects/agentic-mutual-aid-societies/
 /new/projects/agentic-return/
 /new/projects/ai-agent-safeguards-for-small-teams/

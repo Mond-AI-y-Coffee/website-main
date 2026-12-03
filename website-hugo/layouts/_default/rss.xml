@@ -1,0 +1,33 @@
+{{- /* The three feeds (issue #32): /index.xml (the home page: Mondays and pre-reads together),
+       /notes/index.xml (Mondays) and /projects/index.xml (pre-reads). Hugo's built-in feed titled the
+       26 Mondays with no front-matter title as "", dated pre-reads 0001 and put whole pages, layout
+       and all, in the description. The items come from partials/feed/items.html. Links are the live
+       pages; a guid is the page's address, as before, so readers do not see old items as new. */ -}}
+{{- $scope := cond .IsHome "all" .Section -}}
+{{- $items := partial "feed/items.html" $scope -}}
+{{- $title := dict "all" (printf "%s: Mondays and pre-reads" site.Title) "notes" (printf "%s: Mondays" site.Title) "projects" (printf "%s: Pre-reads" site.Title) -}}
+{{- $about := dict "all" site.Params.description "notes" (printf "Every Monday at %s, Atlanta's weekly AI meetup: who spoke, on what, and the notes from the room." site.Title) "projects" (printf "Pre-reads for %s, Atlanta's weekly AI meetup: what each speaker is bringing, posted before their Monday." site.Title) -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ index $title $scope | transform.XMLEscape | safeHTML }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ index $about $scope | transform.XMLEscape | safeHTML }}</description>
+    <language>{{ site.LanguageCode }}</language>
+    {{- with index $items 0 }}
+    <lastBuildDate>{{ .date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "rss" }}
+    <atom:link href="{{ .Permalink }}" rel="self" type="application/rss+xml" />
+    {{- end }}
+    {{- range $items }}
+    <item>
+      <title>{{ .title | transform.XMLEscape | safeHTML }}</title>
+      <link>{{ .page.Permalink }}</link>
+      <pubDate>{{ .date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      <guid isPermaLink="true">{{ .page.Permalink }}</guid>
+      <description>{{ .desc | transform.XMLEscape | safeHTML }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

@@ -500,3 +500,110 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .branch[data-from="mondays"] .prose .comic-strip img { display: block; width: 100%; height: auto; }
 @media (max-width: 560px) { .branch[data-from="mondays"] .prose .comic-strip { grid-template-columns: 1fr; max-width: min(100%, 24rem); } }
 /* ── end of the photos block ── */
+
+/* ── pre-reads (issue #29): the archive at /projects/, and a Monday's gist of its pre-read ── */
+/* On the archive the pencilled date is a link to its Monday: it keeps the pencil, and shows it is a link the
+   way the rest of the paper does, with an underline on hover and the focus ring. */
+.prereads__day { text-decoration: none; }
+.prereads__day:hover time { text-decoration: underline; text-underline-offset: 3px; }
+.log.prereads small a { color: inherit; }
+.log.prereads small a:hover { color: var(--link); }
+/* A Monday gives the pre-read's first paragraph, then the way to the whole text, a little larger than body
+   links so "Read the pre-read" is the obvious next step. */
+.gist .gist__go { font-family: var(--display); font-size: 1.05rem; }
+/* ── end of the pre-reads block ── */
+
+/* ── Without JavaScript, a skip link and the main landmark (issue #28) ─────────────────────────────────────────
+   Markup: the skip link and <main> open in partials/rocket/top.html, <main> closes in bottom.html. An inline script
+   at the top of <body> puts "js" on <html> before anything is drawn, so every html:not(.js) rule below is for a
+   visitor (or a reader app, or a crawler) with scripts off, and none of them touch the page when scripts run.
+   The skip link is the first thing Tab reaches: off the top of the screen until then, a card slip like the
+   menu's when focused, over a side trip too. */
+.skip { position: fixed; z-index: 20; top: calc(env(safe-area-inset-top, 0px) + 10px); left: var(--gutter-l); translate: 0 calc(-100% - 24px);
+  padding: .45rem 1.05rem .55rem; font: 1rem/1.2 var(--display); color: var(--coffee); text-decoration: none;
+  background: var(--fibre), var(--card); border: 3px solid var(--marker); border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;
+  box-shadow: 4px 5px 0 rgba(30, 18, 8, .25); }
+.skip:focus { translate: none; }
+.skip:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }   /* the darker red: the gold ring is faint on cream */
+main:focus { outline: none; }   /* the skip link's target is the whole page; the next Tab shows where you are */
+
+/* The home page reads top down: the pad first, then the column in source order (the script flips it to rise from the
+   bottom). The atmosphere band turns over with it, so it still runs from the paper into the coffee. Nothing positions
+   the cup; it stands in its lane at the bottom of the screen. The two buttons that only a script can work go. */
+html:not(.js) .page.dir-up { flex-direction: column; }
+html:not(.js) .atmos { scale: 1 -1; }
+html:not(.js) :is(.hint, [data-map]) { display: none; }
+/* A side trip opened directly is an ordinary page: in the flow, scrolled by the window, with no empty column behind it. */
+html:not(.js).away { overflow: visible; }
+html:not(.js).away .page { display: none; }
+html:not(.js) .branch { position: relative; inset: auto; z-index: auto; overflow: visible; transform: none; visibility: visible; }
+
+/* The menu is a native popover until rocket.js takes it over (bottom.html): the browser opens it from the patch and
+   closes it on Esc or a tap outside. These undo the browser's own popover box so it looks like the scripted menu.
+   The search and the number keys need the script, so they go; the line of plain links under the pad is shown instead.
+   A browser without popovers (before 2024) gets no menu without scripts (it would otherwise sit open over the page). */
+.menu[popover] { top: auto; right: auto; height: auto; margin: 0; border: 0; background: none; }
+.menu[popover]::backdrop { background: rgba(30, 18, 8, .38); }
+@supports not selector(:popover-open) { .menu[popover] { display: none; } }
+html:not(.js) :is(.menu__q, .menu__keys kbd) { display: none; }
+html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key number in the corner to clear */
+.js .menu__more { display: none; }
+.menu__more { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; max-width: none; margin: .75rem 0 .15rem; font: .95rem/1.3 var(--display); }
+.menu__more a:focus-visible { outline-color: var(--link); }
+.dock:has(.menu:popover-open) .dock__icon img { transform: rotate(-8deg) scale(1.04); }
+@media (min-width: 1024px) { .dock:has(.menu:popover-open) .dock__chev { transform: translateY(-.2em) rotate(225deg); } }
+/* ── end of the issue #28 block ── */
+
+/* ── Page not found (issue #32): layouts/404.html, served by GitHub Pages at any missing address ──────
+   A page of its own, not a side trip: no dock, no script, no scroll scene. The words on the left (on a
+   phone, on top), the cup on the right tilted off a pencil-drawn flight line, the kraft ground along
+   the bottom. Everything is scoped to body.lost so no other page can pick it up. */
+.lost {
+  min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 30vw, 420px);
+  padding-bottom: var(--ground); position: relative; overflow: clip;
+}
+.lost__main {
+  align-self: center; display: flex; flex-direction: column; gap: 1.1rem; max-width: 40rem;
+  padding: clamp(2.5rem, 9vh, 6rem) var(--gutter-r) clamp(2.5rem, 9vh, 6rem) max(var(--gutter-l), min(8vw, 160px));
+}
+.lost__kicker { color: var(--pencil); transform: rotate(-2deg); transform-origin: left; }
+.lost h1 { font-size: clamp(2.3rem, 6vw, 4rem); }
+.lost__nav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+.lost__nav a { font-family: var(--display); font-size: 1.2rem; display: inline-block; padding: .25rem 0; }   /* tall enough to tap */
+.lost__when { font-size: .92rem; color: var(--muted); }
+.lost__sky { position: relative; min-height: 22rem; }
+.lost__path { position: absolute; left: 0; top: 18%; width: 70%; height: 82%; overflow: visible; }
+.lost__path path { fill: none; stroke: var(--pencil); stroke-width: 2.5; stroke-dasharray: 9 9; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .7; }
+.lost__cup {   /* the cup, off its line: up and away to the right, tilted, still (no flames: it is drifting) */
+  position: absolute; right: 18%; top: 6%; width: clamp(80px, 12vw, 170px); height: auto;
+  rotate: 28deg; filter: drop-shadow(6px 9px 10px rgba(var(--shade), .28)); animation: lost-drift 7s ease-in-out infinite alternate;
+}
+.lost__note { position: absolute; right: 8%; top: calc(6% + clamp(150px, 22vw, 320px)); color: var(--pencil); rotate: -6deg; }
+.lost__ground { position: absolute; left: -10px; right: -10px; bottom: 0; height: var(--ground);   /* not below the fold: body's overflow goes to the viewport, so it would scroll */
+  background: var(--kraft); border-top: 4px solid var(--marker); filter: url(#rough); }
+.lost::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--kraft); }   /* the rough filter frays the bottom edge too: a plain band under it */
+@keyframes lost-drift { to { translate: -10px 14px; rotate: 33deg; } }
+@media (prefers-reduced-motion: reduce) { .lost__cup { animation: none; } }
+@media (max-width: 700px) {   /* phone: words first, the cup in the space under them */
+  .lost { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .lost__main { padding: 2.5rem var(--gutter-r) 1rem var(--gutter-l); }
+  .lost__sky { min-height: 14rem; }
+  .lost__path { left: 10%; top: 52%; width: 51%; height: 48%; }   /* ends at the cup's base */
+  .lost__cup { right: 22%; top: 0; width: 82px; }
+  .lost__note { right: 6%; top: 8.5rem; }
+}
+/* ── end of the page-not-found block ── */
+
+/* ── Lighter and calmer (issue #31) ───────────────────────────────────────────────────────────
+   Cooper Black is declared here instead of through fonts.cdnfonts.com's stylesheet: that sheet was one
+   more render-blocking request to one more host, and it has no font-display, so headings stayed
+   invisible for up to three seconds while the font came in. Same font file, same local() first;
+   now the heading shows in the fallback at once and swaps when the font lands. */
+@font-face { font-family: 'Cooper Black'; font-style: normal; font-weight: 400; font-display: swap;
+  src: local('Cooper Black'), url('https://fonts.cdnfonts.com/s/14988/COOPBL.woff') format('woff'); }
+/* contrast: the pencil red on paper is 3.6:1, too faint for small text, so these use the pencil pressed
+   harder (--link, as the Mission Control outline does): the "→" after a Monday's title, the "Prompt"
+   label (under the large-text size on a phone), and the fine-print link, which was also faded to 75% */
+.log a b, .card__topic b, .prompt > span:first-child { color: var(--link); }
+.fine { opacity: 1; }
+/* ── end of the lighter-and-calmer block ── */

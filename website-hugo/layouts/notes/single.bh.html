@@ -1,4 +1,4 @@
-{{/* One Monday, plain: the pre-reads presented that day, then the recap if there is one. */}}
+{{/* One Monday, plain: the pre-reads presented that day (each its gist and a link), then the recap if there is one. */}}
 {{ $m := partial "bh/monday.html" . }}
 {{ partial "bh/top.html" (dict "page" . "title" (.Date.Format "Monday, January 2, 2006")) }}
 {{ $hasRecap := partial "has-recap.html" . }}
@@ -10,10 +10,11 @@
 </ul>
 {{ end }}
 {{ range $m.projects }}
-{{ $prefix := printf "%s-" .File.ContentBaseName }}
 <h2 id="{{ .File.ContentBaseName }}"><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></h2>
 <p><em>{{ if eq .Params.project_type "holiday" }}No meeting{{ else }}Pre-read{{ end }}</em></p>
-{{ with .Content }}{{ partial "bh/plain.html" (dict "html" (. | replaceRE `id="([^"]+)"` (printf `id="%s${1}"` $prefix) | replaceRE `href="#([^"]+)"` (printf `href="#%s${1}"` $prefix)) "demote" true) }}{{ end }}
+{{/* issue #29: the gist and a link; the full text lives once, on the pre-read's own page */}}
+{{ with partial "pre-read-gist.html" . }}{{ partial "bh/plain.html" (dict "html" . "demote" true) }}{{ end }}
+<p><a href="{{ partial "bh/url.html" . }}">{{ if eq .Params.project_type "holiday" }}Read the notice{{ else if eq .Params.project_type "pass_the_aux" }}Read the invitation{{ else }}Read the pre-read{{ end }}</a></p>
 {{ end }}
 {{ if $hasRecap }}
 <div id="meeting-notes">

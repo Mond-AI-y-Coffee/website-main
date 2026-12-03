@@ -20,6 +20,8 @@ What it asserts, for every .html file under public/ except redirect pages
   1. exactly one <h1> with non-empty text   (a known-two-h1 allowlist is below)
   2. a non-empty <title>
   3. enough body text in the page's content container (thresholds below)
+  3a. every /new/ page has exactly one <main> (issue #28: the landmark and the skip
+     link's target; a second one, or none, means top.html/bottom.html went wrong)
   4. for content pages (notes, projects, members), text from the source .md file
      actually appears in each built copy: main, /new/ and /bh/.
 
@@ -63,7 +65,8 @@ MIN_BODY_WORDS = {
     "new": 10,    # <article>. Smallest real page: 16 words (a short member card)
     "bh": 5,      # <body> above the footer rule. Smallest real page: 8 words (a member card)
 }
-# The /new/ home page is the one rocket page with no <article>; it is checked on <body>.
+# The /new/ home page is the one rocket page with no <article>; it is checked on its <main>
+# (issue #28; until then on <body>, which also counted the menu and footer words).
 NEW_HOME = "/new/index.html"
 
 SKIP_TAGS = {"script", "style", "svg", "template", "noscript"}
@@ -80,6 +83,7 @@ class Page(HTMLParser):
         self.h1s = []
         self.refresh = False
         self.has = {"main": False, "article": False}
+        self.n_main = 0
         self.text = {"main": [], "article": [], "body": []}
         self._skip = 0
         self._depth = {"main": 0, "article": 0, "body": 0, "h1": 0, "title": 0}
@@ -97,6 +101,8 @@ class Page(HTMLParser):
             self._skip += 1
         if tag in ("main", "article"):
             self.has[tag] = True
+        if tag == "main":
+            self.n_main += 1
         if tag in self._depth and tag not in VOID:
             self._depth[tag] += 1
         if tag == "h1":
@@ -257,7 +263,7 @@ def main():
             elif fam == "bh":
                 box, label = "body", "<body>"
             elif addr == NEW_HOME:
-                box, label = "body", "<body>"
+                box, label = "main", "<main>"
             else:
                 box, label = "article", "<article>"
             if box in ("main", "article") and not p.has[box]:
@@ -270,6 +276,9 @@ def main():
                 if n < MIN_BODY_WORDS[fam]:
                     errors.append("%s: only %d words of body text in %s, need at least %d"
                                   % (shown, n, label, MIN_BODY_WORDS[fam]))
+            # 3a. one main landmark on every /new/ page
+            if fam == "new" and p.n_main != 1:
+                errors.append("%s: %d <main> elements, expected exactly one" % (shown, p.n_main))
             if n < smallest[fam][0]:
                 smallest[fam] = (n, shown)
             p.n_words = n

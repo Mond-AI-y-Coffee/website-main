@@ -1,0 +1,16 @@
+{{/* The short version of a pre-read, for the Monday page that links to it (issue #29: the pre-read's
+     own page is the one full copy). Returns HTML: the page's description if it has one, else its first
+     real paragraph, copied, never written for it. "Real" skips the label lines many pre-reads open
+     with ("**Date:** …", "**Speaker:** …") and anything under eight words, so the gist says what the
+     talk is, not when; failing that, the first paragraph of any kind. Footnote marks are dropped, as
+     the notes they point at stay on the pre-read's page. */}}
+{{ $g := "" }}
+{{ with .Description }}{{ $g = printf "<p>%s</p>" (htmlEscape .) }}{{ end }}
+{{ if not $g }}
+  {{ $paras := findRE `(?s)<p>.*?</p>` (string .Content) }}
+  {{ range $paras }}
+    {{ if and (not $g) (not (findRE `^<p>\s*<strong>[^<]{1,40}:</strong>` .)) (ge (len (split (trim (plainify .) " \n") " ")) 8) }}{{ $g = . }}{{ end }}
+  {{ end }}
+  {{ if not $g }}{{ with index $paras 0 }}{{ $g = . }}{{ end }}{{ end }}
+{{ end }}
+{{ return (replaceRE `(?s)<sup[^>]*>\s*<a href="#fn:[^"]*"[^>]*>.*?</a>\s*</sup>` "" $g) }}

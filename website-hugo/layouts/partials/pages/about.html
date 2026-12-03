@@ -12,9 +12,24 @@
 
   <hr class="rule" />
 
+  {{/* issue #28 (review item 21): the people are written into the page when it is built, from the members section (the
+       same list as /members/), so they are there without a script. It used to say "Loading community members…" until a
+       script asked GitHub for the organisation's members. The /new/ and /bh/ copies drop this section and link to
+       their own People page instead (rocket/strip.html, bh/page.html). */}}
   <section aria-label="Community members">
     <h3 class="section-heading">Our Community</h3>
     <div id="members-grid">
-      <p class="members-error">Loading community members&hellip;</p>
+      {{ with site.GetPage "/members" }}{{ range (where .RegularPages "Title" "ne" "").ByTitle }}
+      <a class="member-card" href="{{ .RelPermalink }}">
+        <div class="member-info">
+          <span class="member-name">{{ .Title }}</span>
+          {{ $what := slice }}{{ with .Params.role }}{{ $what = $what | append . }}{{ end }}{{ with .Params.company }}{{ $what = $what | append . }}{{ end }}
+          {{ with $what }}<p class="member-bio">{{ delimit . " · " }}</p>{{ end }}
+        </div>
+      </a>
+      {{ end }}{{ end }}
+      <a class="member-card member-card--join" href="https://github.com/Mond-AI-y-Coffee" target="_blank" rel="noopener">
+        <div class="member-info"><span class="member-name">Join our GitHub community</span></div>
+      </a>
     </div>
   </section>

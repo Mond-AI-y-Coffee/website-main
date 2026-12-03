@@ -3,7 +3,10 @@
 {{ partial "bh/top.html" (dict "page" $sec "title" "Pre-reads") }}
 <p>What each speaker sent the room before their Monday.</p>
 <ul>
-{{ range sort $sec.RegularPages "Params.presentation_date" "desc" }}
+{{/* newest first by the date string itself (issue #29): sorting the pages on the param came out in two runs */}}
+{{ $days := slice }}{{ range $sec.RegularPages }}{{ $days = $days | append (string .Params.presentation_date) }}{{ end }}
+{{ $sorted := slice }}{{ range sort ($days | uniq) "value" "desc" }}{{ $d := . }}{{ range $sec.RegularPages }}{{ if eq (string .Params.presentation_date) $d }}{{ $sorted = $sorted | append . }}{{ end }}{{ end }}{{ end }}
+{{ range $sorted }}
 <li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a>{{ with .Params.presentation_date }}, {{ (time .).Format "January 2, 2006" }}{{ end }}{{ if eq .Params.project_type "holiday" }} (no meeting){{ end }}</li>
 {{ end }}
 </ul>

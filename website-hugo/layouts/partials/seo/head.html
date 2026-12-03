@@ -17,5 +17,7 @@
 <meta name="twitter:title" content="{{ .title }}">
 <meta name="twitter:description" content="{{ $desc }}">
 {{ with $img }}<meta name="twitter:image" content="{{ . }}">{{ end }}
-{{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
+{{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}: Mondays and pre-reads">{{ end }}
+{{/* issue #32: the Mondays and the pre-reads also offer their own section's feed (titles as in _default/rss.xml) */}}
+{{ with $p.Section }}{{ if in (slice "notes" "projects") . }}{{ with (site.GetPage (printf "/%s" .)).OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}: {{ cond (eq $p.Section "notes") "Mondays" "Pre-reads" }}">{{ end }}{{ end }}{{ end }}
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (partial "seo/graph.html" $p) | jsonify | safeJS }}</script>

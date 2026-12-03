@@ -7,11 +7,24 @@
       {{ range (where site.RegularPages "Section" "notes").ByDate.Reverse }}
         {{ if in (partialCached "rocket/monday.html" . .Path).paths $.Path }}{{ $mine = $mine | append . }}{{ end }}
       {{ end }}
-      {{ with $mine }}
+      {{/* issue #29: each Monday they spoke at, and the pre-read they sent for it, each linked to its own page; a
+           pre-read with no Monday yet (or none built) comes after, so every one of theirs is reachable from here. */}}
+      {{ $slug := .File.ContentBaseName }}
+      {{ $reads := where (where site.RegularPages "Section" "projects") ".Params.members" "intersect" (slice $slug) }}
+      {{ $listed := slice }}
+      {{ if or $mine $reads }}
       <section class="stack">
-        <p class="hand kicker">Mondays</p>
+        <p class="hand kicker">{{ if $reads }}Mondays and pre-reads{{ else }}Mondays{{ end }}</p>
         <ul>
-          {{ range . }}<li><a href="{{ partial "rocket/url.html" . }}">{{ .Date.Format "Jan 2, 2006" }}: {{ (partialCached "rocket/monday.html" . .Path).title }} →</a></li>{{ end }}
+          {{ range $mine }}{{ $day := .Date.Format "2006-01-02" }}{{ $theirs := where $reads ".Params.presentation_date" $day }}
+          {{ if $theirs }}
+          <li><a href="{{ partial "rocket/url.html" . }}">{{ .Date.Format "Jan 2, 2006" }}</a>: {{ range $i, $r := $theirs }}{{ $listed = $listed | append $r }}{{ if $i }}, {{ end }}<a href="{{ partial "rocket/url.html" $r }}">{{ $r.Title }} →</a>{{ end }}</li>
+          {{ else }}
+          <li><a href="{{ partial "rocket/url.html" . }}">{{ .Date.Format "Jan 2, 2006" }}: {{ (partialCached "rocket/monday.html" . .Path).title }} →</a></li>
+          {{ end }}{{ end }}
+          {{ range sort (complement $listed $reads) "Params.presentation_date" "desc" }}
+          <li><a href="{{ partial "rocket/url.html" . }}">{{ .Title }} →</a> <small>{{ with .Params.presentation_date }}({{ (time .).Format "Jan 2, 2006" }}){{ else }}(no Monday set yet){{ end }}</small></li>
+          {{ end }}
         </ul>
       </section>
       {{ end }}
