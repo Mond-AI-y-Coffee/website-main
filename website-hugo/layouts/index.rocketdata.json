@@ -10,7 +10,7 @@
   {{- $people = $people | append (dict "u" (partial "rocket/url.html" .) "n" .Title "w" (partial "rocket/what.html" .)) -}}
 {{- end -}}
 {{- $places := dict -}}
-{{- range $id, $sub := dict "get-involved" "Come on Monday." "faq" "Before your first Monday." "about" "The best thinking happens over a good cup of coffee." "speak" "Bring a hard problem. Leave with three answers." "members" (printf "%d people who have shown their work." (len $people)) -}}
+{{- range $id, $sub := dict "get-involved" "Come Monday." "faq" "Before your first Monday." "about" "The best thinking happens over a good cup of coffee." "speak" "Bring a hard problem. Leave with three answers." "members" (printf "%d people who have shown their work." (len $people)) -}}
   {{- with site.GetPage (printf "/%s" $id) -}}{{- $places = merge $places (dict (cond (eq $id "about") "about-page" $id) (dict "u" (partial "rocket/url.html" .) "sub" $sub)) -}}{{- end -}}
 {{- end -}}
 {{- dict "mondays" $mondays "people" $people "places" $places | jsonify -}}
