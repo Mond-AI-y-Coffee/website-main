@@ -6,8 +6,15 @@
 <nav class="dock" id="dock" aria-label="Site">
   {{ partial "rocket/foot.html" "ground" }}
   <div class="menu-scrim" id="menu-scrim" hidden></div>
-  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu" title="Menu (press M)">
+  {{/* issue #23: on a wide screen at the pad the patch stands on a nameplate that says "Mission Control", one pencil outline
+       round both, so it reads as the way round the site. The name starts with the words on screen, so "click Mission
+       Control" works by voice. The outline is drawn with the patch 100 across: a ring 8 out from it, running into a plate
+       under it (ring and plate meet where the circle crosses the plate's top edge, y 100). The chevron after the name points
+       up while the menu is shut (it rises from here) and down while it is open. */}}
+  <button type="button" class="dock__icon" id="dock-toggle" aria-expanded="false" aria-controls="menu" aria-label="Mission Control menu" title="Mission Control: the menu (press M)">
+    <svg class="dock__plate" viewBox="-55 -12 210 144" aria-hidden="true" focusable="false"><path d="M20.6 100A58 58 0 1 1 79.4 100H147a5 5 0 0 1 5 5V124a5 5 0 0 1-5 5H-47a5 5 0 0 1-5-5V105a5 5 0 0 1 5-5Z"/></svg>
     <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
+    <span class="dock__label" aria-hidden="true">Mission Control<i class="dock__chev"></i></span>
   </button>
   {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key). */}}
   <div class="menu" id="menu" role="dialog" aria-label="Menu" tabindex="-1" hidden>

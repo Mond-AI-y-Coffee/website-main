@@ -231,11 +231,46 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 /* the menu button is the flight patch (static/new/img/patch.webp); on a wide screen it stands a third above the ground line */
 .dock__icon { pointer-events: auto; flex: none; width: var(--patch); height: var(--patch); margin-top: calc(var(--patch) * -.34); padding: 0; display: block; cursor: pointer; background: none;
   border: 0; border-radius: 50%; transition: transform .2s;
-  filter: drop-shadow(1px 2px 1px rgba(var(--shade), .55)) drop-shadow(5px 7px 6px rgba(var(--shade), .3)); }   /* lying on the ground: tight, then soft */
+  --patch-shadow: drop-shadow(1px 2px 1px rgba(var(--shade), .55)) drop-shadow(5px 7px 6px rgba(var(--shade), .3)); filter: var(--patch-shadow); }   /* lying on the ground: tight, then soft */
 .dock__icon img { display: block; width: 100%; height: 100%; }
 /* in flight, with no ground under it, the patch pulls back so it covers less of the page */
 .dock.is-min .dock__icon { transform: scale(.72); transform-origin: 50% 100%; }
 .dock .dock__icon:hover, .dock.has-menu .dock__icon { transform: rotate(-8deg) scale(1.04); transform-origin: 50% 50%; }
+/* issue #23, "Mission Control": visitors did not see that the patch is the menu. On a wide screen at the pad the patch
+   grows a little and stands on a nameplate that says what it is: one red-pencil outline (an SVG in the button, drawn
+   rough like the ground) runs round the patch and out along a card plate, so the patch and its name read as one thing.
+   The name is set in the heading face, in spaced capitals like the patch's own lettering, in marker on card (16:1).
+   The name is inside the button, so it is clicked too. All of it is done with transforms, so the dock keeps its height
+   and the cup keeps its footing (the script reads that height for the ground). It stands on the kraft between the two
+   footer lines, so it needs a screen wide enough for them to keep clear: below 1024px, and in flight or on a side trip
+   (.is-min), the patch is as it was. */
+.dock__label, .dock__plate { display: none; }
+@media (min-width: 1024px) {
+  .dock { --pad-grow: 1.12; --pad-lift: 2rem; }   /* how much bigger at the pad, and how far it stands up to make room for its plate */
+  .dock__icon { position: relative; filter: none; transition: transform .4s cubic-bezier(.5, 0, .2, 1); }   /* it shrinks away with the ground, at the ground's pace */
+  .dock__icon img { position: relative; filter: var(--patch-shadow); transition: transform .2s; }   /* the patch casts the shadow and lies on the plate; pencil lies flat */
+  .dock:not(.is-min) .dock__icon, .dock:not(.is-min) .dock__icon:hover { transform: translateY(calc(-1 * var(--pad-lift))) scale(var(--pad-grow)); transform-origin: 50% 100%; }
+  /* at the pad the patch tips on its own, so the outline and the name stay put and readable */
+  .dock:not(.is-min) .dock__icon:hover img, .dock.has-menu:not(.is-min) .dock__icon img { transform: rotate(-8deg) scale(1.04); }
+  /* the outline's viewBox is the patch at 100 wide, so the plate is placed in the patch's own measure (see bottom.html) */
+  .dock__plate { display: block; position: absolute; left: -55%; top: -12%; width: 210%; height: 144%; overflow: visible; pointer-events: none;
+    fill: var(--card); stroke: var(--link); stroke-width: 3; stroke-linejoin: round; filter: url(#rough); }   /* the pencil pressed hard, so it shows on kraft too */
+  .dock__label { display: block; position: absolute; left: 50%; top: 114%; translate: -50% -50%; white-space: nowrap;
+    font: .72rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--marker); }
+  /* the chevron: two strokes of the label's own weight, up while the menu is shut, turned down while it is open; nudged so
+     its weight sits on the capitals' middle either way */
+  .dock__chev { display: inline-block; width: .42em; height: .42em; margin-left: .5em; border: solid currentColor; border-width: .17em 0 0 .17em;
+    transform: translateY(.06em) rotate(45deg); transition: transform .3s cubic-bezier(.45, 0, .25, 1); }
+  [aria-expanded="true"] .dock__chev { transform: translateY(-.2em) rotate(225deg); }
+  .dock__plate, .dock__label { transition: opacity .25s, visibility 0s; }
+  .dock.is-min .dock__plate, .dock.is-min .dock__label { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+  /* focused, the whole outline turns to thick marker: the gold ring would blur into the red and vanish on kraft */
+  .dock:not(.is-min) .dock__icon:focus-visible { outline: none; }
+  .dock:not(.is-min) .dock__icon:focus-visible .dock__plate { stroke: var(--marker); stroke-width: 5; }
+  /* the menu opens clear of the taller patch and its outline */
+  .dock:not(.is-min) .menu { bottom: calc(var(--patch) * var(--pad-grow) + var(--pad-lift) + 1.5rem + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - var(--patch) * var(--pad-grow) - var(--pad-lift) - 2.6rem); }
+}
 /* the one place the patch is shown large enough to read */
 .orbit .skygap { height: clamp(1.5rem, 5vh, 3.5rem); }   /* the patch takes the room the empty sky had, so the closing lines clear the menu button */
 .orbit__patch { display: block; width: min(64vw, 19rem); height: auto; margin: 0 0 1.2rem .3rem; rotate: -6deg; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
@@ -301,7 +336,7 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
   html { scroll-behavior: auto; }
   .page, .branch, .rocket__turn, .rocket__body, .rocket__note { transition: none !important; }
   .map[open] { animation: none; }
-  .dock::before, .dock__icon { transition: none !important; }
+  .dock::before, .dock__icon, .dock__icon img, .dock__plate, .dock__label, .dock__chev { transition: none !important; }
   .menu { animation: none; }
   .btn, .prompt button, .pick a, .menu__keys a, .menu__keys button, .map__close { transition: none; }
 }
