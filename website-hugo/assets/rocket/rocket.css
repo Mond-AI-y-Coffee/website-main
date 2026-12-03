@@ -654,5 +654,6 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
 .checkin__export-note { font-size: .85rem; color: #24703c; margin: .5rem 0 0; }
 .checkin__ground { position: absolute; left: -10px; right: -10px; bottom: 0; height: var(--ground);   /* the kraft ground, as on the 404 page */
   background: var(--kraft); border-top: 4px solid var(--marker); filter: url(#rough); }
+.checkin-page::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--kraft); }   /* the rough filter frays the bottom edge: a plain band under it, as on the 404 page */
 @media (prefers-reduced-motion: reduce) { .checkin__btn, .checkin__toast { transition: none; } }   /* the flash is a fade, not motion: it stays */
 /* ── end of the Check In block ── */
