@@ -19,8 +19,11 @@ disableKinds  = ["taxonomy", "term"]
 
 # ── The cup-rocket redesign, built beside the live site while it is a test ──────────────
 # Every page gets a second copy under /new/ from the same content, drawn by the
-# *.rocket.html layouts. Nothing on the live site links to it. To retire the test, delete
-# this block, the *.rocket.* layouts, layouts/partials/rocket, assets/rocket and static/new.
+# *.rocket.html layouts. Nothing on the live site links to it. Its look is paper (issue #12:
+# torn strips, grain on each surface, warm shadows; all in assets/rocket/rocket.css).
+# static/new-paper is only a redirect to /new/, kept because that test link was shared.
+# To retire the test, delete this block, the *.rocket.* layouts, layouts/partials/rocket,
+# assets/rocket, static/new and static/new-paper.
 [outputFormats.rocket]
   mediaType      = "text/html"
   baseName       = "index"

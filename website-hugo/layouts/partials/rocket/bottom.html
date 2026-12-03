@@ -47,9 +47,6 @@
   </div></div>
 </div>
 
-<button type="button" class="paper-chip" id="paper-toggle" aria-pressed="true" title="Flip the paper test (press P)" hidden>paper: on</button>
-
 {{ with resources.Get "rocket/rocket.js" | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
-{{ with resources.Get "rocket/paper.js" | fingerprint }}<script src="{{ .RelPermalink }}"></script>{{ end }}
 </body>
 </html>

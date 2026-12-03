@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mond(AI)y Coffee · paper test</title>
+<title>Mond(AI)y Coffee</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<!-- The paper test: switches the paper look on for the /new/ prototype, then goes there. -->
-<script>try { localStorage.setItem('mc-paper', '1'); } catch (e) {} location.replace('/new/?paper=1');</script>
+<!-- Paper won the test (issue #12) and is now simply how /new/ looks. This address was shared
+     while it was a test, so it stays as a redirect to /new/ (static hosting: no server redirects). -->
+<link rel="canonical" href="/new/">
+<meta http-equiv="refresh" content="0; url=/new/">
+<script>try { localStorage.removeItem('mc-paper'); } catch (e) {} location.replace('/new/');</script>
 </head>
 <body>
-<p><a href="/new/?paper=1">Open the paper test</a></p>
+<p><a href="/new/">Go to /new/</a></p>
 </body>
 </html>
