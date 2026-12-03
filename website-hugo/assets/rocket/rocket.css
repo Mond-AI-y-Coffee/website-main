@@ -370,6 +370,42 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
   .foot__l { gap: .35rem; }
   .foot__egg { height: 22px; }
 }
+
+/* issue #19: on a phone the footer is one "Credits" button that opens the credits on a small paper slip.
+   The slip is a native popover. On a wide screen (and in a browser without popovers) the button is hidden and
+   the slip is display: contents, so its two lines stay the footer's own grid items and nothing changes. */
+.foot__btn { display: none; }
+.foot__card { display: contents; color: inherit; }   /* a popover's own colour is the browser's black text; take the footer's */
+@media (max-width: 700px) { @supports selector(:popover-open) {
+  /* the button takes the left of the footer in both places: beside the patch on the ground, and on the left of
+     the closing line in orbit, out of the cup's lane on the right. 44px tall, so a thumb can find it */
+  .foot__btn { display: inline-flex; align-items: center; grid-column: 1; justify-self: start; min-height: 44px; margin-left: -.5rem; padding: 0 .5rem;
+    font: 700 1.35rem/1 var(--hand); color: inherit; background: none; border: 0; border-radius: 8px; cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; pointer-events: auto; }
+  .foot--ground .foot__btn:focus-visible { outline: 2.5px solid var(--coffee); outline-offset: -2px; }   /* the gold ring vanishes on kraft */
+  .foot--orbit .foot__btn:focus-visible { outline-offset: -2px; }
+  .foot__card:not(:popover-open) { display: none; }
+  /* the slip: cream card stock, a marker edge, tipped a little, folding up from its bottom edge like the menu.
+     It lives in the top layer, so it inherits the ground footer's pointer-events: none and has to take them back */
+  .foot__card:popover-open { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; overflow: visible;
+    width: max-content; max-width: min(19rem, calc(100vw - var(--gutter-l) - var(--gutter-r))); padding: .75rem 1rem .85rem;
+    font-size: .85rem; line-height: 1.35; color: var(--coffee); pointer-events: auto;
+    background: var(--fibre), var(--card); border: 3px solid var(--marker); border-radius: 255px 18px 225px 16px / 16px 225px 18px 255px;
+    box-shadow: 4px 5px 0 rgba(30, 18, 8, .25); rotate: -1.5deg; transform-origin: 0 100%; animation: fold-up .8s var(--paper-up) both; }
+  .foot__card::backdrop { background: none; }
+  .foot__card .foot__r { align-items: flex-start; text-align: left; gap: .5rem; margin-left: 0; }
+  .foot__card a { color: var(--link); }
+  .foot__card a:focus-visible { outline: 2.5px solid var(--link); outline-offset: 1px; border-radius: 3px; }
+  /* on the ground the slip stands on the left, just above the ground line, clear of the patch beside it */
+  .foot--ground .foot__card:popover-open { inset: auto auto calc(var(--patch) + 1.3rem + env(safe-area-inset-bottom, 0px)) var(--gutter-l); margin: 0; }
+  /* in orbit the footer can be anywhere on screen, so the slip stands on its button where the browser can do that,
+     and otherwise in the middle of the screen (the popover's own place) */
+  @supports (anchor-name: --a) {
+    .foot--orbit .foot__btn { anchor-name: --credits-orbit; }
+    .foot--orbit .foot__card:popover-open { position-anchor: --credits-orbit; inset: auto auto anchor(top) anchor(left); margin: 0 0 .5rem .25rem; position-try-fallbacks: flip-block; }
+  }
+} }
+@media (prefers-reduced-motion: reduce) { .foot__card:popover-open { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .foot--ground { transition: none !important; } }
 
 /* issue #20: point at the egg, or at its ATDC line, and it rocks on its base like an egg nudged on a table:
