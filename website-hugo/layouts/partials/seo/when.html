@@ -1,0 +1,7 @@
+{{/* A Monday's start and end, 8:30 to 10:00 am Atlanta time. Reading the clock time in the named zone
+     gives -04:00 in summer and -05:00 in winter, so the offset stays right across a clock change. */}}
+{{ $d := .Date.Format "2006-01-02" }}{{ $f := "2006-01-02T15:04:05Z07:00" }}
+{{ return dict
+  "start" ((time.AsTime (printf "%sT08:30:00" $d) "America/New_York").Format $f)
+  "end" ((time.AsTime (printf "%sT10:00:00" $d) "America/New_York").Format $f)
+}}

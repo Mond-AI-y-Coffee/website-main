@@ -4,22 +4,8 @@
 {{ end }}
 
 {{ define "schema" }}
+{{/* Built in partials/seo/faq.html, which the /new/ FAQ shares. */}}
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {{ range $i, $item := .Site.Data.faq }}{{ if $i }},{{ end }}
-    {
-      "@type": "Question",
-      "name": {{ $item.question | jsonify }},
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": {{ $item.answer | jsonify }}
-      }
-    }
-    {{ end }}
-  ]
-}
+{{ merge (dict "@context" "https://schema.org") (partial "seo/faq.html" .) | jsonify | safeJS }}
 </script>
 {{ end }}

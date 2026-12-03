@@ -1,0 +1,17 @@
+{{/* A member as a Person, from their page's front matter. */}}
+{{ $sameAs := slice }}
+{{ with .Params.linkedin }}{{ $sameAs = $sameAs | append . }}{{ end }}
+{{ with .Params.github }}{{ $sameAs = $sameAs | append . }}{{ end }}
+{{ with .Params.website }}{{ $sameAs = $sameAs | append . }}{{ end }}
+{{ $person := dict
+  "@type" "Person"
+  "@id" (printf "%s#person" .Permalink)
+  "name" .Title
+  "url" .Permalink
+  "memberOf" (dict "@id" (printf "%s#organization" site.BaseURL))
+}}
+{{ with .Params.role }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}
+{{ with .Params.company }}{{ $person = merge $person (dict "worksFor" (dict "@type" "Organization" "name" .)) }}{{ end }}
+{{ with .Params.location }}{{ $person = merge $person (dict "address" (dict "@type" "PostalAddress" "addressLocality" .)) }}{{ end }}
+{{ if $sameAs }}{{ $person = merge $person (dict "sameAs" $sameAs) }}{{ end }}
+{{ return $person }}

@@ -46,6 +46,14 @@ jobs:
         working-directory: website-hugo
         run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 
+      - name: Check built pages and addresses (blank pages, vanished addresses)
+        # Runs on the runner's system Python 3, no installs. Fails the build if a built
+        # page has no heading/body text, or an address listed in
+        # website-hugo/scripts/site-addresses.txt is missing. See the scripts' headers.
+        run: |
+          python3 website-hugo/scripts/check_content.py
+          python3 website-hugo/scripts/check_addresses.py
+
       - name: Check HTML (catches broken links on every push)
         run: |
           sudo gem install html-proofer --no-document

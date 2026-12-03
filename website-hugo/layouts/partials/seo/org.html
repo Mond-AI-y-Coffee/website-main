@@ -1,0 +1,9 @@
+{{/* The meetup itself. Every other block points at it by this @id. */}}
+{{ return dict
+  "@type" "Organization"
+  "@id" (printf "%s#organization" site.BaseURL)
+  "name" site.Title
+  "url" site.BaseURL
+  "logo" ("logo.svg" | absURL)
+  "contactPoint" (dict "@type" "ContactPoint" "email" "Adam.Gautsch@atdc.org" "contactType" "organizer")
+}}

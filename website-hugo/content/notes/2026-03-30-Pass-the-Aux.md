@@ -16,9 +16,9 @@ This week, Olatomiwa Bifarin, Ph.D. shared his vision for the future of reading.
 The compounding knowledge of learning from people who are building is amazing to see.
 
 <div class="comic-strip">
-  <img src="/images/2026-03-30-comic-panel-1.png" alt="Comic panel 1">
-  <img src="/images/2026-03-30-comic-panel-2.png" alt="Comic panel 2">
-  <img src="/images/2026-03-30-comic-panel-3.png" alt="Comic panel 3">
+  <img src="/images/2026-03-30-comic-panel-1.jpg" alt="Comic panel 1" width="800" height="800" loading="lazy" decoding="async">
+  <img src="/images/2026-03-30-comic-panel-2.jpg" alt="Comic panel 2" width="800" height="800" loading="lazy" decoding="async">
+  <img src="/images/2026-03-30-comic-panel-3.jpg" alt="Comic panel 3" width="800" height="800" loading="lazy" decoding="async">
 </div>
 
 Comic generated thanks to [garfcode](https://www.npmjs.com/package/garfcode)

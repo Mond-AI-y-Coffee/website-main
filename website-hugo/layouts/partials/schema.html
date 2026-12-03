@@ -1,17 +1,6 @@
-{{ $org := dict
-  "@type" "Organization"
-  "@id" (printf "%s#organization" .Site.BaseURL)
-  "name" .Site.Title
-  "url" .Site.BaseURL
-  "logo" ("logo.svg" | absURL)
-  "contactPoint" (dict
-    "@type" "ContactPoint"
-    "email" "Adam.Gautsch@atdc.org"
-    "contactType" "organizer"
-  )
-}}
-
-{{ $graph := slice $org }}
+{{/* The live design's structured data. Its pieces live in partials/seo so the /new/ pages build theirs
+     (partials/seo/graph.html) from the same parts. */}}
+{{ $graph := slice (partial "seo/org.html" .) }}
 
 {{ if .IsHome }}
   {{ $graph = $graph | append (dict
@@ -33,79 +22,43 @@
     {{ end }}
   {{ end }}
 
-  {{ if $next }}
-    {{ $date := $next.Date.Format "2006-01-02" }}
+  {{ with $next }}
+    {{ $when := partial "seo/when.html" . }}
     {{ $graph = $graph | append (dict
       "@type" "Event"
-      "@id" (printf "%s#next-meeting" .Site.BaseURL)
-      "name" (printf "Mond(AI)y Coffee - %s" ($next.Date.Format "January 2, 2006"))
+      "@id" (printf "%s#next-meeting" site.BaseURL)
+      "name" (printf "Mond(AI)y Coffee - %s" (.Date.Format "January 2, 2006"))
       "description" "A free weekly coffee meetup for AI builders and curious minds in Atlanta. No RSVP required."
-      "url" $next.Permalink
-      "startDate" ((time.AsTime (printf "%sT08:30:00" $date) "America/New_York").Format "2006-01-02T15:04:05Z07:00")
-      "endDate" ((time.AsTime (printf "%sT10:00:00" $date) "America/New_York").Format "2006-01-02T15:04:05Z07:00")
+      "url" .Permalink
+      "startDate" $when.start
+      "endDate" $when.end
       "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
-      "eventStatus" "https://schema.org/EventScheduled"
+      "eventStatus" (partial "seo/status.html" .)
       "isAccessibleForFree" true
-      "organizer" (dict "@id" (printf "%s#organization" .Site.BaseURL))
-      "location" (dict
-        "@type" "Place"
-        "name" "ATDC"
-        "address" (dict
-          "@type" "PostalAddress"
-          "streetAddress" "75 5th St NW, Suite 2230"
-          "addressLocality" "Atlanta"
-          "addressRegion" "GA"
-          "postalCode" "30308"
-          "addressCountry" "US"
-        )
-      )
+      "organizer" (dict "@id" (printf "%s#organization" site.BaseURL))
+      "location" (partial "seo/place.html" .)
     ) }}
   {{ end }}
 {{ end }}
 
 {{ if and .IsPage (eq .Section "members") }}
-  {{ $sameAs := slice }}
-  {{ with .Params.linkedin }}{{ $sameAs = $sameAs | append . }}{{ end }}
-  {{ with .Params.github }}{{ $sameAs = $sameAs | append . }}{{ end }}
-  {{ with .Params.website }}{{ $sameAs = $sameAs | append . }}{{ end }}
-  {{ $person := dict
-    "@type" "Person"
-    "@id" (printf "%s#person" .Permalink)
-    "name" .Title
-    "url" .Permalink
-    "memberOf" (dict "@id" (printf "%s#organization" .Site.BaseURL))
-  }}
-  {{ with .Params.role }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}
-  {{ with .Params.company }}{{ $person = merge $person (dict "worksFor" (dict "@type" "Organization" "name" .)) }}{{ end }}
-  {{ with .Params.location }}{{ $person = merge $person (dict "address" (dict "@type" "PostalAddress" "addressLocality" .)) }}{{ end }}
-  {{ if $sameAs }}{{ $person = merge $person (dict "sameAs" $sameAs) }}{{ end }}
-  {{ $graph = $graph | append $person }}
+  {{ $graph = $graph | append (partial "seo/person.html" .) }}
 {{ end }}
 
 {{ if and .IsPage (eq .Section "notes") }}
+  {{ $when := partial "seo/when.html" . }}
   {{ $graph = $graph | append (dict
     "@type" "Event"
     "@id" (printf "%s#event" .Permalink)
     "name" (printf "Mond(AI)y Coffee - %s" (.Date.Format "January 2, 2006"))
     "url" .Permalink
-    "startDate" ((time.AsTime (printf "%sT08:30:00" (.Date.Format "2006-01-02")) "America/New_York").Format "2006-01-02T15:04:05Z07:00")
-    "endDate" ((time.AsTime (printf "%sT10:00:00" (.Date.Format "2006-01-02")) "America/New_York").Format "2006-01-02T15:04:05Z07:00")
+    "startDate" $when.start
+    "endDate" $when.end
     "eventAttendanceMode" "https://schema.org/OfflineEventAttendanceMode"
-    "eventStatus" "https://schema.org/EventScheduled"
+    "eventStatus" (partial "seo/status.html" .)
     "isAccessibleForFree" true
     "organizer" (dict "@id" (printf "%s#organization" .Site.BaseURL))
-    "location" (dict
-      "@type" "Place"
-      "name" "ATDC"
-      "address" (dict
-        "@type" "PostalAddress"
-        "streetAddress" "75 5th St NW, Suite 2230"
-        "addressLocality" "Atlanta"
-        "addressRegion" "GA"
-        "postalCode" "30308"
-        "addressCountry" "US"
-      )
-    )
+    "location" (partial "seo/place.html" .)
   ) }}
 {{ end }}
 
@@ -123,27 +76,7 @@
 {{ end }}
 
 {{ if not .IsHome }}
-  {{ $items := slice
-    (dict "@type" "ListItem" "position" 1 "name" "Home" "item" .Site.BaseURL)
-  }}
-  {{ if .Section }}
-    {{ $sectionPage := site.GetPage .Section }}
-    {{ if $sectionPage }}
-      {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" $sectionPage.Title "item" $sectionPage.Permalink) }}
-      {{ if .IsPage }}
-        {{ $items = $items | append (dict "@type" "ListItem" "position" 3 "name" (partial "page-title.html" .) "item" .Permalink) }}
-      {{ end }}
-    {{ else }}
-      {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}
-    {{ end }}
-  {{ else }}
-    {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}
-  {{ end }}
-  {{ $graph = $graph | append (dict
-    "@type" "BreadcrumbList"
-    "@id" (printf "%s#breadcrumb" .Permalink)
-    "itemListElement" $items
-  ) }}
+  {{ $graph = $graph | append (partial "seo/breadcrumb.html" .) }}
 {{ end }}
 
 <script type="application/ld+json">
