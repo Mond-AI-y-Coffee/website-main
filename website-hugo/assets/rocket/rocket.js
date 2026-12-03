@@ -374,7 +374,7 @@
       h += `<a class="star${s.named ? ' named' : ''}" href="${s.href}" data-id="${esc(id)}"${id === here ? ' aria-current="location"' : ''} aria-label="${esc(s.title + (s.sub ? ', ' + s.sub : ''))}" style="--x:${s.x.toFixed(2)}%;--y:${s.y.toFixed(2)}%;--d:${s.d.toFixed(1)}px;--o:${s.o || 1}"></a>`;
       if (s.named) h += `<span class="tag" style="--x:${s.x}%;--y:${s.y}%">${s.label}</span>`;
     }
-    h += `<img class="here" src="${BASE}img/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
+    h += `<img class="here" src="${BASE}img/rocket/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
     chart.innerHTML = h; picked = null;
     pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday, pre-read and person has one.</p>';
     forced = false; mapEl.showModal();
