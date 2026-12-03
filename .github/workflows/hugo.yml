@@ -31,6 +31,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The whole history: enableGitInfo (hugo.toml) dates each page by its last commit for the
+          # sitemap and the feeds. A shallow clone would give every page the latest commit's date.
+          fetch-depth: 0
 
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
