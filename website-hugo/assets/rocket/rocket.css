@@ -288,3 +288,47 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .card__topic:hover { text-decoration: underline; }
 .card__topic b { font-weight: 400; color: var(--pencil); }
 .prose .log { background: none; }
+
+/* ── the footer (issue #11) ──────────────────────────────────────────────────────────────────────
+   Markup: partials/rocket/foot.html, drawn twice. Left: the egg and the ATDC line. Right: a column, so one
+   more small link can stack under the copyright.
+   .foot--ground lies on the kraft ground either side of the flight patch, inside the dock: shown at the pad,
+     gone with the ground in flight. It sits under the menu scrim (z-index -1, earlier in the dock) and over
+     the ground (::before is -2), and is absolutely placed so the dock (and the cup's footing) keep their height.
+   .foot--orbit closes the "See you Monday." section in the page flow, light on the coffee. */
+.foot { font: .8rem/1.3 var(--body); }
+.foot p { margin: 0; max-width: none; }
+.foot a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.foot a:hover { text-decoration-thickness: 2px; }
+.foot abbr { text-decoration: none; }
+.foot__l { display: flex; align-items: center; gap: .45rem; }
+.foot__egg { flex: none; width: auto; height: 24px; filter: drop-shadow(1px 1.5px 1px rgba(74, 44, 34, .45)); }   /* warm, down and right, like the paper look */
+.foot__r { display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; text-align: right; }
+
+.foot--ground { position: absolute; inset: 0; z-index: -1; pointer-events: none; color: var(--coffee);
+  display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--patch) + 1.4rem) minmax(0, 1fr); align-items: center;
+  padding: calc(.45rem + 4px) var(--gutter-r) calc(.4rem + env(safe-area-inset-bottom, 0px)) var(--gutter-l); transition: opacity .3s, visibility 0s; }
+.foot--ground a { pointer-events: auto; }
+.foot--ground a:focus-visible { outline: 2.5px solid var(--coffee); outline-offset: 1px; border-radius: 3px; }   /* the gold ring vanishes on kraft */
+.foot--ground .foot__l { grid-column: 1; }
+.foot--ground .foot__r { grid-column: 3; }
+.dock.is-min .foot--ground { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+
+.foot--orbit { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.5rem;
+  margin-top: clamp(1.5rem, 6vh, 3rem); padding-top: 1rem; border-top: 2px dashed rgba(245, 240, 232, .22); color: rgba(245, 240, 232, .82); }
+.foot--orbit .foot__r { margin-left: auto; }
+.foot--orbit a:focus-visible { outline-offset: 1px; border-radius: 3px; }
+
+@media (max-width: 700px) {
+  .foot { font-size: .75rem; line-height: 1.25; }
+  .foot--ground { grid-template-columns: minmax(0, 1fr) calc(var(--patch) + .8rem) minmax(0, 1fr); }
+  /* on a phone the patch rests at bottom centre right where this line lands, so the orbit footer takes the
+     ground footer's shape: out across the cup's lane to full width, with a gap in the middle for the patch */
+  .foot--orbit { display: grid; grid-template-columns: minmax(0, 1fr) calc(4.75rem * .72 + 1.4rem) minmax(0, 1fr); align-items: center;   /* the dock's phone patch, at its in-flight .72 */
+    gap: 0; margin-right: calc(-1 * var(--lane)); }
+  .foot--orbit .foot__r { grid-column: 3; }
+  .foot__l { gap: .35rem; }
+  .foot__egg { height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .foot--ground { transition: none !important; } }
+/* ── end of the footer block ── */
