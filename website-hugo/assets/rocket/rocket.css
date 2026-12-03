@@ -475,3 +475,28 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .prose [data-swatch] { display: inline-block; width: 1.5em; height: 1.5em; margin-right: .6em; vertical-align: middle; border-radius: 50%; border: 1.5px solid var(--marker); }
 .prose img[width="160"] { width: 160px; border-radius: 50%; }
 [data-swatch="paper"] { background: #f5f0e8; } [data-swatch="card"] { background: #faf4e6; } [data-swatch="coffee"] { background: #1e1208; } [data-swatch="kraft"] { background: #b58f62; } [data-swatch="marker"] { background: #17130f; } [data-swatch="pencil"] { background: #d8452b; } [data-swatch="pencil-light"] { background: #f0745c; } [data-swatch="muted"] { background: #7a5c3a; }
+
+/* ── Photos on the paper (issue #26) ──────────────────────────────────────────────────────────
+   About's meetup photo (a <figure>, kept by rocket/strip.html as figure.photo) and the pictures in
+   a Monday's write-up (notes and pre-reads, which slide in from "mondays") are prints laid on the
+   paper: a cream border (the brand has no pure white), a warm shadow down and to the right, a
+   slight tilt, and a strip of kraft tape across the top. Each stays inside the text column, so it
+   never reaches the cup's lane. */
+.prose figure.photo, .branch[data-from="mondays"] .prose p > img:only-child, .branch[data-from="mondays"] .prose .comic-strip {
+  position: relative; box-sizing: border-box; max-width: min(100%, 34rem); margin: 1.1rem 0 1.4rem;
+  padding: .55rem .55rem .7rem; background: var(--fibre), var(--card);
+  box-shadow: 0 1px 0 rgba(var(--shade), .12), 6px 9px 16px rgba(var(--shade), .28);
+  rotate: -1.2deg;
+}
+.prose figure.photo { margin-top: 1.6rem; }
+.prose figure.photo img { display: block; width: 100%; height: auto; }
+.prose figure.photo figcaption { margin-top: .45rem; font-family: var(--hand); font-weight: 700; font-size: 1.2rem; line-height: 1.15; color: var(--muted); }
+.prose figure.photo::before {   /* the tape */
+  content: ""; position: absolute; top: -.65rem; left: 50%; width: 5.5rem; height: 1.3rem; translate: -50% 0; rotate: 3deg;
+  background: var(--fibre), rgba(181, 143, 98, .62); box-shadow: 0 1px 2px rgba(var(--shade), .18);
+}
+.branch[data-from="mondays"] .prose p > img:only-child { display: block; width: 100%; height: auto; rotate: .9deg; }
+.branch[data-from="mondays"] .prose .comic-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; max-width: min(100%, 46rem); }
+.branch[data-from="mondays"] .prose .comic-strip img { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { .branch[data-from="mondays"] .prose .comic-strip { grid-template-columns: 1fr; max-width: min(100%, 24rem); } }
+/* ── end of the photos block ── */

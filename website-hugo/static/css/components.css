@@ -455,6 +455,7 @@ footer a:hover {
 
 .about-photo img {
   width: 100%;
+  height: auto;   /* the img carries width/height for layout; keep its shape */
   border-radius: 4px;
   display: block;
 }
@@ -475,6 +476,7 @@ figure {
 
 figure img {
   width: 100%;
+  height: auto;
   border-radius: 4px;
   display: block;
 }

@@ -1,7 +1,10 @@
 {{/* A hand-written page body from the live site, with the live site's chrome taken out and its
      links pointed at /new/. Takes html and home. */}}
 {{ $h := string .html }}
-{{ $h = replaceRE `(?s)<figure\b.*?</figure>` "" $h }}
+{{/* figures stay (issue #26: About shows the meetup): one class survives as "photo", which
+     rocket.css draws as a print taped to the paper; their pictures load lazily, below the sky */}}
+{{ $h = replaceRE `<figure\b[^>]*>` `<figure data-keep="photo">` $h }}
+{{ $h = replaceRE `(?s)(<figure data-keep="photo">.*?<img\b)` `$1 loading="lazy"` $h }}
 {{ $h = replaceRE `(?s)<script\b.*?</script>` "" $h }}
 {{ $h = replaceRE `(?s)<section aria-label="Community members">.*?</section>` "" $h }}
 {{ $h = replaceRE `<hr[^>]*>|<div class="about-clearfix"></div>` "" $h }}
@@ -11,6 +14,7 @@
 {{ $h = replaceRE `<span class="label">([^<]*)</span>` `<strong>$1</strong>` $h }}{{/* "When", "Where" stay distinct once classes go */}}
 {{ $h = replaceRE `\s(class|aria-label)="[^"]*"` "" $h }}
 {{ $h = replaceRE `data-keep="prompt"` `class="prompt"` $h }}
+{{ $h = replaceRE `data-keep="photo"` `class="photo"` $h }}
 {{ $h = replaceRE `<(div|section)>` `<$1 class="stack">` $h }}
 {{ $h = replaceRE `href="/(about|brand|faq|get-involved|speak|members|notes)/"` (printf `href="%s$1/"` .home) $h }}
 {{ $h = replaceRE `href="/"` (printf `href="%s"` .home) $h }}

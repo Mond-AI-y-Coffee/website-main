@@ -7,7 +7,7 @@ disableKinds  = ["taxonomy", "term"]
 
 [params]
   description = "A free weekly coffee meetup for AI builders and curious minds in Atlanta. Every Monday at 8:30am at ATDC in Midtown. No RSVP required."
-  image       = "images/about-alex-lugo-presentation.jpg"
+  image       = "images/mondaiycoffee-share.jpg"   # 1200x630 share card; remake with build-share-image.py
   # Standing logistics, so the homepage meeting card and the schema block agree.
   meeting_time  = "8:30 – 10:00 am"
   venue_name    = "ATDC"

@@ -1,0 +1,11 @@
+{{- /* Markdown images (issue #26): the picture's own width and height, read from static/, so the
+     page does not jump as it loads, and lazy loading, since a note's pictures sit below its text.
+     Used by every copy of a note: the live site, /new/ and /bh/. */ -}}
+{{- $src := .Destination -}}
+{{- $size := "" -}}
+{{- if and (hasPrefix $src "/") (not (hasPrefix $src "//")) -}}
+  {{- $file := path.Join "static" $src -}}
+  {{- if fileExists $file -}}{{- with imageConfig $file -}}{{- $size = printf ` width="%d" height="%d"` .Width .Height -}}{{- end -}}{{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ $size | safeHTMLAttr }} loading="lazy" decoding="async">
+{{- /* no trailing newline */ -}}
