@@ -1,0 +1,12 @@
+{{/* One Monday in a line: the pre-reads presented that day and who brought them.
+     Returns title (text), projects, who (member pages), names (text). */}}
+{{ $day := .Date.Format "2006-01-02" }}
+{{ $projects := sort (where (where site.RegularPages "Section" "projects") ".Params.presentation_date" $day) "Params.presentation_time" "asc" }}
+{{ $titles := slice }}{{ $slugs := slice }}{{ $who := slice }}{{ $names := slice }}
+{{ range $projects }}{{ $titles = $titles | append .Title }}{{ range .Params.members }}{{ $slugs = $slugs | append . }}{{ end }}{{ end }}
+{{ range .Params.members }}{{ $slugs = $slugs | append . }}{{ end }}
+{{ range $slugs }}{{ with site.GetPage (printf "/members/%s" .) }}{{ if not (in $names .Title) }}{{ $who = $who | append . }}{{ $names = $names | append .Title }}{{ end }}{{ end }}{{ end }}
+{{ if not $names }}{{ range .Params.speakers }}{{ $names = $names | append . }}{{ end }}{{ end }}
+{{ $title := delimit $titles " & " }}
+{{ if not $title }}{{ $title = .Title | default "Coffee conversation" }}{{ end }}
+{{ return (dict "title" $title "projects" $projects "who" $who "names" (delimit $names ", ")) }}

@@ -1,0 +1,24 @@
+{{/* /bh/notes/: every Monday. An output of the home page (see hugo.toml), so the page it speaks for is the section. */}}
+{{ $sec := site.GetPage "/notes" }}
+{{ $upcoming := slice }}{{ $past := slice }}
+{{ range $sec.RegularPages }}{{ if now.Before (.Date.Add (time.Duration "hour" 10)) }}{{ $upcoming = $upcoming | append . }}{{ else }}{{ $past = $past | append . }}{{ end }}{{ end }}
+{{ partial "bh/top.html" (dict "page" $sec "title" "Every Monday") }}
+<h2>Upcoming</h2>
+{{ with $upcoming }}
+<ul>
+{{ range sort . "Date" "asc" }}{{ $m := partial "bh/monday.html" . }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "January 2, 2006" }}</a>: {{ $m.title }}{{ with $m.names }} ({{ . }}){{ end }}</li>
+{{ end }}
+</ul>
+{{ else }}
+<p>The next meeting hasn't been announced yet. <a href="{{ partial "bh/url.html" (site.GetPage "/speak") }}">Want to present?</a></p>
+{{ end }}
+{{ range (sort $past "Date" "desc").GroupByDate "2006" }}
+<h2>{{ .Key }}</h2>
+<ul>
+{{ range .Pages }}{{ $m := partial "bh/monday.html" . }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "January 2" }}</a>: {{ $m.title }}{{ with $m.names }} ({{ . }}){{ end }}</li>
+{{ end }}
+</ul>
+{{ end }}
+{{ partial "bh/bottom.html" (dict "page" $sec) }}

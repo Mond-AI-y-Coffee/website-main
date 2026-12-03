@@ -1,0 +1,25 @@
+{{/* A member, plain. */}}
+{{ $slug := .File.ContentBaseName }}
+{{ $talks := sort (where (where site.RegularPages "Section" "projects") ".Params.members" "intersect" (slice $slug)) "Params.presentation_date" "asc" }}
+{{ partial "bh/top.html" (dict "page" . "title" .Title) }}
+{{ with partial "bh/what.html" . }}<p>{{ . }}</p>{{ end }}
+{{ with .Params.location }}<p>{{ . }}</p>{{ end }}
+{{ with .Content }}{{ partial "bh/plain.html" (dict "html" .) }}{{ end }}
+{{ with $talks }}
+<h2>Presented</h2>
+<ul>
+{{ range . }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a>{{ with .Params.presentation_date }}{{ with site.GetPage (printf "/notes/%s" .) }}, <a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "January 2, 2006" }}</a>{{ end }}{{ end }}</li>
+{{ end }}
+</ul>
+{{ end }}
+{{ if or .Params.linkedin .Params.github .Params.website }}
+<h2>Elsewhere</h2>
+<ul>
+{{ with .Params.linkedin }}<li><a href="{{ . }}">LinkedIn</a></li>{{ end }}
+{{ with .Params.github }}<li><a href="{{ . }}">GitHub</a></li>{{ end }}
+{{ with .Params.website }}<li><a href="{{ . }}">Website</a></li>{{ end }}
+</ul>
+{{ end }}
+<p><a href="{{ partial "bh/url.html" (site.GetPage "/members") }}">All members</a></p>
+{{ partial "bh/bottom.html" (dict "page" .) }}

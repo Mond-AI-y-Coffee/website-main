@@ -1,0 +1,25 @@
+{{/* One Monday, plain: the pre-reads presented that day, then the recap if there is one. */}}
+{{ $m := partial "bh/monday.html" . }}
+{{ partial "bh/top.html" (dict "page" . "title" (.Date.Format "Monday, January 2, 2006")) }}
+{{ $hasRecap := partial "has-recap.html" . }}
+{{ with $m.names }}<p>With {{ . }}.</p>{{ end }}
+{{ if gt (len $m.projects) 1 }}
+<ul>
+{{ range $m.projects }}<li><a href="#{{ .File.ContentBaseName }}">{{ .Title }}</a></li>{{ end }}
+{{ if $hasRecap }}<li><a href="#meeting-notes">Meeting notes</a></li>{{ end }}
+</ul>
+{{ end }}
+{{ range $m.projects }}
+{{ $prefix := printf "%s-" .File.ContentBaseName }}
+<h2 id="{{ .File.ContentBaseName }}"><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></h2>
+<p><em>{{ if eq .Params.project_type "holiday" }}No meeting{{ else }}Pre-read{{ end }}</em></p>
+{{ with .Content }}{{ partial "bh/plain.html" (dict "html" (. | replaceRE `id="([^"]+)"` (printf `id="%s${1}"` $prefix) | replaceRE `href="#([^"]+)"` (printf `href="#%s${1}"` $prefix)) "demote" true) }}{{ end }}
+{{ end }}
+{{ if $hasRecap }}
+<div id="meeting-notes">
+{{ partial "bh/plain.html" (dict "html" .Content) }}
+</div>
+{{ end }}
+{{ if and (not $m.projects) (not $hasRecap) }}<p>Nothing was written up for this Monday.</p>{{ end }}
+<p><a href="{{ partial "bh/url.html" (site.GetPage "/notes") }}">All Mondays</a></p>
+{{ partial "bh/bottom.html" (dict "page" .) }}

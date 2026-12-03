@@ -5,7 +5,10 @@
 {{ $h = replaceRE `(?s)<script\b.*?</script>` "" $h }}
 {{ $h = replaceRE `(?s)<section aria-label="Community members">.*?</section>` "" $h }}
 {{ $h = replaceRE `<hr[^>]*>|<div class="about-clearfix"></div>` "" $h }}
-{{ $h = replaceRE `class="prompt-block[^"]*"` `data-keep="prompt"` $h }}
+{{/* the prompt box keeps a class ("prompt-block", "prompt-block prompt-block--warn"), its parts
+     (prompt-block__label, __actions, __status) do not: given the class, each drew a box of its own */}}
+{{ $h = replaceRE `class="prompt-block(?: [^"]*)?"` `data-keep="prompt"` $h }}
+{{ $h = replaceRE `<span class="label">([^<]*)</span>` `<strong>$1</strong>` $h }}{{/* "When", "Where" stay distinct once classes go */}}
 {{ $h = replaceRE `\s(class|aria-label)="[^"]*"` "" $h }}
 {{ $h = replaceRE `data-keep="prompt"` `class="prompt"` $h }}
 {{ $h = replaceRE `<(div|section)>` `<$1 class="stack">` $h }}

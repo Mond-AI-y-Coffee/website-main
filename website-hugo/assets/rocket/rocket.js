@@ -148,7 +148,7 @@
     const copy = b.querySelector('#copy-prompt'); if (copy) copy.hidden = false;
   }
   async function route(animate = true) {
-    const path = location.pathname, hash = location.hash, token = ++routing, wasOpen = !!open;
+    const path = location.pathname, hash = location.hash, token = ++routing, wasOpen = !!open, was = open;
     let next = null;
     try { if (path === BASE) await loadTrunk(); else next = await getBranch(path); }
     catch { location.reload(); return; }                                   // not something we can slide to: let the browser load it
@@ -174,6 +174,12 @@
       if (!animate) requestAnimationFrame(() => root.classList.remove('no-anim'));
     }
     if (!next && hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView(wasOpen ? { block: 'center', behavior: 'instant' } : { behavior: calm.matches ? 'instant' : 'smooth' });
+    /* a #link inside the page already open (Speak's "the prompt above"): scroll that page to it and
+       focus it. Only when staying on the same page, so it never fights the slide-in. */
+    else if (next && next === was && hash.length > 1) {
+      const t = next.querySelector('#' + CSS.escape(hash.slice(1)));
+      if (t) { t.scrollIntoView({ block: 'start', behavior: calm.matches ? 'instant' : 'smooth' }); if (t.tabIndex >= 0) t.focus({ preventScroll: true }); }
+    }
     markNav();
   }
   const scroller = () => open ? open.scrollTop : scrollY;
@@ -353,11 +359,13 @@
   space.addEventListener('pointermove', e => { if (calm.matches || e.pointerType === 'touch') return; space.style.setProperty('--px', ((e.clientX / innerWidth - .5) * -22).toFixed(1) + 'px'); space.style.setProperty('--py', ((e.clientY / innerHeight - .5) * -16).toFixed(1) + 'px'); });
   document.getElementById('map-close').addEventListener('click', () => mapEl.close());
 
-  /* copy the speaker prompt */
+  /* copy the speaker prompt. The live page does this with static/js/copy-prompt.js, but a page
+     slid in by fetch never runs its scripts, so /new/ does it here; the words match that file's.
+     They go in the page's role="status" line so a screen reader hears them. */
   async function copyPrompt(btn) {
-    const t = btn.closest('.branch').querySelector('#speaker-prompt');
-    try { await navigator.clipboard.writeText(t.textContent); btn.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(t); btn.textContent = 'Selected. Press copy.'; }
+    const b = btn.closest('.branch'), t = b.querySelector('#speaker-prompt'), status = b.querySelector('#copy-status');
+    try { await navigator.clipboard.writeText(t.textContent); status.textContent = 'Prompt copied.'; }
+    catch { getSelection().selectAllChildren(t); status.textContent = 'Prompt selected. Copy with Ctrl+C, Command+C, or your device’s Copy menu.'; }
   }
 
   /* arriving: on an inner page its article is already in place, and the main column is fetched behind it */

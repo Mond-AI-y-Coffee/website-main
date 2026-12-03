@@ -1,0 +1,55 @@
+{{/* /bh/: the whole site as one plain page of links. Same "next Monday" rule as the live home page:
+     a Monday is upcoming until it ends at 10:00 am Atlanta time. */}}
+{{ $notes := (where site.RegularPages "Section" "notes").ByDate }}
+{{ $upcoming := slice }}{{ $past := slice }}
+{{ range $notes }}{{ if now.Before (.Date.Add (time.Duration "hour" 10)) }}{{ $upcoming = $upcoming | append . }}{{ else }}{{ $past = $past | append . }}{{ end }}{{ end }}
+{{ $preReads := sort (where (where site.RegularPages "Section" "projects") "Params.project_type" "ne" "holiday") "Params.presentation_date" "desc" }}
+{{ $people := where (where site.RegularPages "Section" "members") "Title" "ne" "" }}
+{{ partial "bh/top.html" (dict "page" . "title" site.Title) }}
+<p>A free weekly coffee meetup in Atlanta for people building with and for AI. Mondays, {{ site.Params.meeting_time }}, at {{ site.Params.venue_name }}, {{ site.Params.venue_address }}. No RSVP; first-timers welcome.</p>
+{{ with index $upcoming 0 }}{{ $m := partial "bh/monday.html" . }}
+<p>Next meeting: <a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "Monday, January 2, 2006" }}</a>{{ with $m.projects }}: {{ $m.title }}{{ end }}{{ with $m.names }} ({{ . }}){{ end }}.</p>
+{{ else }}
+<p>The next Monday hasn't been posted yet.</p>
+{{ end }}
+
+<h2>About us</h2>
+<ul>
+{{ range slice "about" "get-involved" "speak" "faq" }}{{ with site.GetPage (printf "/%s" .) }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></li>
+{{ end }}{{ end }}
+<li><a href="{{ site.Params.venue_map }}">Directions to {{ site.Params.venue_name }}</a></li>
+</ul>
+
+{{ with $upcoming }}
+<h2>Upcoming Mondays</h2>
+<ul>
+{{ range . }}{{ $m := partial "bh/monday.html" . }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "January 2, 2006" }}</a>: {{ $m.title }}{{ with $m.names }} ({{ . }}){{ end }}</li>
+{{ end }}
+</ul>
+{{ end }}
+
+<h2>Recent Mondays</h2>
+<ul>
+{{ range first 6 (collections.Reverse $past) }}{{ $m := partial "bh/monday.html" . }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Date.Format "January 2, 2006" }}</a>: {{ $m.title }}{{ with $m.names }} ({{ . }}){{ end }}</li>
+{{ end }}
+<li><a href="{{ partial "bh/url.html" (site.GetPage "/notes") }}">All {{ len $notes }} Mondays</a></li>
+</ul>
+
+<h2>Recent pre-reads</h2>
+<ul>
+{{ range first 6 $preReads }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></li>
+{{ end }}
+<li><a href="{{ partial "bh/url.html" (site.GetPage "/projects") }}">All {{ len $preReads }} pre-reads</a></li>
+</ul>
+
+<h2>People</h2>
+<ul>
+<li><a href="{{ partial "bh/url.html" (site.GetPage "/members") }}">All {{ len $people }} members</a></li>
+<li><a href="mailto:Adam.Gautsch@atdc.org">Email Adam Gautsch</a> with questions</li>
+<li><a href="https://github.com/Mond-AI-y-Coffee">Our GitHub community</a></li>
+</ul>
+{{ partial "bh/bottom.html" (dict "page" .) }}
