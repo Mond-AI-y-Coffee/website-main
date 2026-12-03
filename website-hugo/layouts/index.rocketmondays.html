@@ -6,6 +6,8 @@
 {{ $notes := (where site.RegularPages "Section" "notes").ByDate.Reverse }}
 {{ $ctx := dict "doctitle" (printf "Every Monday · %s" site.Title) "page" $sec "from" "mondays" "nav" "mondays" "short" "Mondays" "kicker" "every Monday" "title" (printf "All %d Mondays." (len $notes)) }}
 {{ partial "rocket/open.html" $ctx }}
+      {{/* issue #29: the pre-reads have a list of their own */}}
+      {{ with site.GetPage "/projects" }}<p class="nav"><a href="{{ partial "rocket/url.html" . }}">Every pre-read →</a></p>{{ end }}
       {{ range $notes.GroupByDate "2006" }}
       <section class="stack log">
         <p class="hand kicker">{{ .Key }}</p>

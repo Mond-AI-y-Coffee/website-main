@@ -53,6 +53,13 @@ disableKinds  = ["taxonomy", "term"]
   isHTML         = true
   notAlternative = true
 
+[outputFormats.rocketprojects]      # /new/projects/: every pre-read (issue #29)
+  mediaType      = "text/html"
+  baseName       = "index"
+  path           = "new/projects"
+  isHTML         = true
+  notAlternative = true
+
 # ── Berkshire Hathaway Mode (issue #14) ─────────────────────────────────────────────────
 # A plain copy of every page under /bh/: no CSS, no JavaScript, no web fonts, just HTML,
 # drawn by the *.bh*.html layouts and layouts/partials/bh from the same content. Each page
@@ -89,5 +96,5 @@ disableKinds  = ["taxonomy", "term"]
   notAlternative = true
 
 [outputs]
-  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays", "bh", "bhmembers", "bhnotes", "bhprojects"]
+  home = ["html", "rss", "rocket", "rocketdata", "rocketpeople", "rocketmondays", "rocketprojects", "bh", "bhmembers", "bhnotes", "bhprojects"]
   page = ["html", "rocket", "bh"]

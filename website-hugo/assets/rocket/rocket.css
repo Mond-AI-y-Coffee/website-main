@@ -500,3 +500,15 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .branch[data-from="mondays"] .prose .comic-strip img { display: block; width: 100%; height: auto; }
 @media (max-width: 560px) { .branch[data-from="mondays"] .prose .comic-strip { grid-template-columns: 1fr; max-width: min(100%, 24rem); } }
 /* ── end of the photos block ── */
+
+/* ── pre-reads (issue #29): the archive at /projects/, and a Monday's gist of its pre-read ── */
+/* On the archive the pencilled date is a link to its Monday: it keeps the pencil, and shows it is a link the
+   way the rest of the paper does, with an underline on hover and the focus ring. */
+.prereads__day { text-decoration: none; }
+.prereads__day:hover time { text-decoration: underline; text-underline-offset: 3px; }
+.log.prereads small a { color: inherit; }
+.log.prereads small a:hover { color: var(--link); }
+/* A Monday gives the pre-read's first paragraph, then the way to the whole text, a little larger than body
+   links so "Read the pre-read" is the obvious next step. */
+.gist .gist__go { font-family: var(--display); font-size: 1.05rem; }
+/* ── end of the pre-reads block ── */

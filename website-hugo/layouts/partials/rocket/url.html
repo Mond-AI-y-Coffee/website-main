@@ -1,6 +1,6 @@
-{{/* The /new/ address of a page. The two list pages are outputs of the home page (see hugo.toml). */}}
+{{/* The /new/ address of a page. The three list pages are outputs of the home page (see hugo.toml). */}}
 {{ $u := "" }}
 {{ $format := "rocket" }}{{ $of := . }}
-{{ if eq .Path "/members" }}{{ $format = "rocketpeople" }}{{ $of = site.Home }}{{ else if eq .Path "/notes" }}{{ $format = "rocketmondays" }}{{ $of = site.Home }}{{ end }}
+{{ if eq .Path "/members" }}{{ $format = "rocketpeople" }}{{ $of = site.Home }}{{ else if eq .Path "/notes" }}{{ $format = "rocketmondays" }}{{ $of = site.Home }}{{ else if eq .Path "/projects" }}{{ $format = "rocketprojects" }}{{ $of = site.Home }}{{ end }}
 {{ with $of.OutputFormats.Get $format }}{{ $u = .RelPermalink }}{{ end }}
 {{ return $u }}
