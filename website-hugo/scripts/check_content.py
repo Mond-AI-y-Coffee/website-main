@@ -45,17 +45,10 @@ CONTENT = os.path.join(HUGO, "content")
 # allowlisted page turns out clean the script says so, so stale lines get noticed.
 # Keys are the address WITHOUT the /new/ or /bh/ prefix; the entry covers all three
 # families (a page that has two h1 on the live site has them in the copies too).
-TWO_H1_ALLOWED = {
-    "/checkin/",                              # live page only; no /new/ or /bh/ copy
-    # The five below get their second <h1> from the source markdown (a "# Pre-Read" or
-    # "# Mond(AI)y Coffee - Speaker Pre-Read" line in the .md body), so it appears in
-    # all three families. Fix = demote it to ## in the content file.
-    "/notes/2026-04-20-anatoly-shilman/",
-    "/notes/2026-06-22-sharon-meltzer/",
-    "/notes/2026-07-06/",
-    "/notes/2026-11-02/",
-    "/projects/agentic-return/",
-}
+# Empty since issue #30: Check In and the five pages with a "# " line in their markdown were fixed at
+# the source. A new entry here should be rare and say why, e.g. {"/notes/2026-01-05/"}. (set(), not {}:
+# an empty {} is a dict, and the stale-entry note below subtracts sets.)
+TWO_H1_ALLOWED = set()
 
 # ── Thresholds (measured on the build of origin/main 81e5181, see --stats) ────────────
 # Body text = words in the content container, not counting the h1 itself, scripts,
