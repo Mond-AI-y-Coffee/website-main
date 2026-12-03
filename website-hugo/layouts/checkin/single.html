@@ -1,15 +1,36 @@
-{{/* No page header: the scanner's own heading (h1.checkin__title, below) is the page's one h1 (issue #30).
-     The block must not be empty: Go templates ignore an empty redefinition, so "hero" fell back to
-     partials/hero.html and the page had two h1. */}}
-{{ define "hero" }}{{ "" }}{{ end }}
-
-{{ define "main" }}
-<div class="checkin">
+{{/* Check In (/checkin/): the organizer's QR scanner. Point a phone at a member's QR code (a link to their
+     /members/<slug>/ page) and they are added to the day's list; "Copy Attendance List" puts the list on the
+     clipboard. The work is all in static/js/checkin.js (with jsQR), which reads /members/index.json for names
+     and finds its parts by id and by the checkin__* classes, so the markup below is the old page's, unchanged.
+     Issue #33: the old design's page, redrawn in the paper look as a page of its own, like the 404 page: no dock,
+     no menu, no rocket script (a side trip slid in by fetch would not run checkin.js). noindex: true in its front
+     matter keeps it out of search and the sitemap. Styles: the "Check In" block at the end of assets/rocket/rocket.css. */}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ .Title }} · {{ site.Title }}</title>
+<meta name="description" content="{{ partial "seo/describe.html" . }}">
+<meta name="robots" content="{{ if .Params.noindex }}noindex, follow{{ else }}index, follow{{ end }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ partial "rocket/url.html" site.Home }}img/rocket/patch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+{{ with resources.Get "rocket/rocket.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+</head>
+<body class="checkin-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+</svg>
+<main id="main" class="checkin">
+  <a class="hand checkin__home" href="{{ site.Home.RelPermalink }}">← {{ site.Title }}</a>
   <div class="checkin__header">
     <h1 class="checkin__title">Check In</h1>
     <div class="checkin__date-row">
       <label for="session-date" class="checkin__date-label">Session date</label>
-      <input type="date" id="session-date" class="checkin__date-input" />
+      <input type="date" id="session-date" class="checkin__date-input">
     </div>
   </div>
 
@@ -33,10 +54,9 @@
     <button id="btn-export" class="checkin__btn checkin__btn--amber">Copy Attendance List</button>
     <p class="checkin__export-note" id="export-note" hidden>Copied to clipboard!</p>
   </div>
-</div>
-{{ end }}
-
-{{ define "scripts" }}
+</main>
+<div class="checkin__ground" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-<script src="/js/checkin.js"></script>
-{{ end }}
+<script src="{{ "js/checkin.js" | relURL }}"></script>
+</body>
+</html>

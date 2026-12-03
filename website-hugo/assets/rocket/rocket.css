@@ -607,3 +607,52 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
 .log a b, .card__topic b, .prompt > span:first-child { color: var(--link); }
 .fine { opacity: 1; }
 /* ── end of the lighter-and-calmer block ── */
+
+/* ── Check In (issue #33): layouts/checkin/single.html, the organizer's QR scanner ─────────────────────────
+   Until the swap it had a stylesheet of its own in the old design (static/css/checkin.css); these are its rules
+   in this palette: paper and card for the cream, coffee for the espresso, the pencil for the amber. A page of
+   its own like the 404 page (no dock, no script but its own), so everything is scoped to body.checkin-page and
+   the checkin__* class names, which static/js/checkin.js sets and must stay as they are. */
+.checkin-page { min-height: 100svh; padding-bottom: var(--ground); position: relative; overflow: clip; }
+.checkin { max-width: 480px; margin: 0 auto; padding: 1.5rem max(1rem, var(--gutter-r)) 3rem max(1rem, var(--gutter-l)); }
+.checkin__home { display: inline-block; padding: .25rem 0; margin-bottom: 1rem; }   /* tall enough to tap */
+.checkin__header { margin-bottom: 1.5rem; }
+.checkin__title { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.1; margin: 0 0 .75rem; }
+.checkin__date-row { display: flex; align-items: center; gap: .75rem; }
+.checkin__date-label { font-size: .875rem; color: var(--muted); white-space: nowrap; }
+.checkin__date-input { border: 1.5px solid var(--kraft); border-radius: 4px; padding: .35rem .6rem; font: inherit; font-size: .9rem; color: var(--coffee); background: var(--card); }
+.checkin__date-input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.checkin__viewport { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--fibre), var(--coffee); border-radius: 6px; overflow: hidden; margin-bottom: 1rem;
+  box-shadow: 4px 6px 14px rgba(var(--shade), .28); }
+.checkin__viewport video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.checkin__flash { position: absolute; inset: 0; pointer-events: none; border-radius: 6px; }
+@keyframes checkin-ok  { 0% { box-shadow: inset 0 0 0 5px #2f8f4e; opacity: 1; } 100% { box-shadow: inset 0 0 0 5px #2f8f4e; opacity: 0; } }
+@keyframes checkin-dup { 0% { box-shadow: inset 0 0 0 5px var(--pencil); opacity: 1; } 100% { box-shadow: inset 0 0 0 5px var(--pencil); opacity: 0; } }
+.checkin__flash--success { animation: checkin-ok .6s ease-out forwards; }
+.checkin__flash--duplicate { animation: checkin-dup .6s ease-out forwards; }
+.checkin__controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: .75rem; }
+.checkin__btn { display: inline-block; padding: .65rem 1.25rem; border-radius: 4px; font: inherit; font-size: .95rem; cursor: pointer; border: none;
+  box-shadow: 3px 4px 0 rgba(30, 18, 8, .22); transition: transform .08s, box-shadow .08s; }
+.checkin__btn:active { transform: translate(3px, 4px); box-shadow: 0 0 0 transparent; }   /* presses flat, like every button on the site */
+.checkin__btn--primary { background: var(--coffee); color: var(--paper); }
+.checkin__btn--ghost { background: var(--card); color: var(--coffee); border: 1.5px solid var(--kraft); }
+.checkin__btn--amber { background: var(--link); color: var(--paper); }   /* the pencil pressed hard: white text on it reads */
+.checkin__toast { min-height: 1.6rem; font-weight: 500; opacity: 0; transition: opacity .15s; padding: .1rem 0; }
+.checkin__toast--visible { opacity: 1; }
+.checkin__toast--success { color: #24703c; }
+.checkin__toast--duplicate { color: var(--link); }
+.checkin__toast--error { color: #a3201a; }
+.checkin__session { margin-top: 2rem; border-top: 1.5px dashed var(--kraft); padding-top: 1.25rem; }
+.checkin__session-heading { font-family: var(--display); font-weight: 400; font-size: 1.2rem; margin: 0 0 .75rem; display: flex; align-items: center; gap: .5rem; }
+.checkin__count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px;
+  background: var(--coffee); color: var(--paper); font-family: var(--body); font-size: .8rem; font-weight: 700; }
+.checkin__list { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.checkin__list-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: var(--card); border-radius: 4px; padding: .6rem .85rem;
+  box-shadow: 2px 3px 8px rgba(var(--shade), .18); }
+.checkin__list-name { font-weight: 500; }
+.checkin__list-slug { font-size: .8rem; color: var(--muted); font-family: monospace; }
+.checkin__export-note { font-size: .85rem; color: #24703c; margin: .5rem 0 0; }
+.checkin__ground { position: absolute; left: -10px; right: -10px; bottom: 0; height: var(--ground);   /* the kraft ground, as on the 404 page */
+  background: var(--kraft); border-top: 4px solid var(--marker); filter: url(#rough); }
+@media (prefers-reduced-motion: reduce) { .checkin__btn, .checkin__toast { transition: none; } }   /* the flash is a fade, not motion: it stays */
+/* ── end of the Check In block ── */
