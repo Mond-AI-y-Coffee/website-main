@@ -3,6 +3,5 @@
 {{ partial "pages/about.html" . }}
 {{ end }}
 
-{{ define "scripts" }}
-<script src="/js/members.js"></script>
-{{ end }}
+{{/* issue #28: no members.js any more; the member list is in the page (partials/pages/about.html).
+     static/js/members.js stays published, since it is on the address list. */}}
