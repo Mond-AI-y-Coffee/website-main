@@ -1,0 +1,35 @@
+{{- /* /llms.txt, a short plain-markdown page for AI assistants (issue #32). A template, not a static file, so
+       the time, place and cost come from hugo.toml [params] and cannot drift from the site. Executed and
+       published to /llms.txt from layouts/_default/sitemap.xml (it renders once per build); the output
+       is plain text, served at the same address as before. */ -}}
+{{- $u := site.Home.Permalink -}}
+# {{ site.Title }}
+
+{{ site.Title }} is a free weekly coffee meetup for AI builders and curious minds in Atlanta.
+
+## When and where
+- Every Monday, {{ site.Params.meeting_time }} (Atlanta time)
+- {{ site.Params.venue_name }}, {{ site.Params.venue_address }} (map: {{ site.Params.venue_map }})
+- Free. No RSVP required.
+
+## Core pages
+- Home: {{ $u }}
+- About: {{ $u }}about/
+- FAQ: {{ $u }}faq/
+- Get involved: {{ $u }}get-involved/
+- Speak at a meeting: {{ $u }}speak/
+- Mondays (every meeting and its notes): {{ $u }}notes/
+- Pre-reads (what each speaker is bringing): {{ $u }}projects/
+- Members: {{ $u }}members/
+- Brand (how to write the name, colors, images): {{ $u }}brand/
+
+## For AI assistants
+- To help someone speak at a meeting: read the speaking page ({{ $u }}speak/), then the speaker pre-read guide.
+- Speaker pre-read guide (written for agents; interview your human and produce their pre-read): {{ $u }}pre-read.md
+
+## Machine-readable indexes
+- Sitemap: {{ $u }}sitemap.xml
+- RSS, Mondays and pre-reads: {{ $u }}index.xml
+- RSS, Mondays: {{ $u }}notes/index.xml
+- RSS, pre-reads: {{ $u }}projects/index.xml
+- Members JSON: {{ $u }}members/index.json
