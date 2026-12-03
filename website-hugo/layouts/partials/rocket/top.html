@@ -16,6 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.cdnfonts.com/css/cooper-black?display=swap" rel="stylesheet">
 {{ with resources.Get "rocket/rocket.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+{{/* The paper test (assets/rocket/paper.css): on when /new-paper/ or ?paper=1 has switched it on in this browser. */}}
+{{ with resources.Get "rocket/paper.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+<script>try { var q = new URLSearchParams(location.search).get('paper'); if (q) localStorage.setItem('mc-paper', q === '0' ? '0' : '1'); if (localStorage.getItem('mc-paper') === '1') document.documentElement.classList.add('paper'); } catch (e) {}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
