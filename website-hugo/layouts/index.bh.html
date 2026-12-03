@@ -15,7 +15,7 @@
 
 <h2>About us</h2>
 <ul>
-{{ range slice "about" "get-involved" "speak" "faq" }}{{ with site.GetPage (printf "/%s" .) }}
+{{ range slice "about" "get-involved" "speak" "faq" "brand" }}{{ with site.GetPage (printf "/%s" .) }}
 <li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a></li>
 {{ end }}{{ end }}
 <li><a href="{{ site.Params.venue_map }}">Directions to {{ site.Params.venue_name }}</a></li>

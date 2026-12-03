@@ -879,3 +879,11 @@ details[open] .faq-question::after {
   font-size: 0.75rem;
   color: var(--link);
 }
+
+/* ── Brand Page ─────────────────────────────────────────────── */
+.brand img { max-width: 100%; height: auto; border-radius: 6px; }
+.brand img.brand-avatar { width: 160px; border-radius: 50%; }
+.brand code { font-size: 0.9em; }
+.brand-swatches { list-style: none; padding-left: 0; }
+.brand-swatch { display: inline-block; width: 1.5em; height: 1.5em; margin-right: 0.6em; vertical-align: middle; border-radius: 50%; border: 1px solid var(--rule); }
+[data-swatch="paper"] { background: #f5f0e8; } [data-swatch="card"] { background: #faf4e6; } [data-swatch="coffee"] { background: #1e1208; } [data-swatch="kraft"] { background: #b58f62; } [data-swatch="marker"] { background: #17130f; } [data-swatch="pencil"] { background: #d8452b; } [data-swatch="pencil-light"] { background: #f0745c; } [data-swatch="muted"] { background: #7a5c3a; }

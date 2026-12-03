@@ -372,3 +372,9 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 }
 @media (prefers-reduced-motion: reduce) { .foot--ground { transition: none !important; } }
 /* ── end of the footer block ── */
+
+/* ── Brand page: the colour dots. rocket/strip.html drops classes, so they are found by data-swatch ── */
+.prose li:has(> [data-swatch]) { list-style: none; margin-left: -1.2rem; }
+.prose [data-swatch] { display: inline-block; width: 1.5em; height: 1.5em; margin-right: .6em; vertical-align: middle; border-radius: 50%; border: 1.5px solid var(--marker); }
+.prose img[width="160"] { width: 160px; border-radius: 50%; }
+[data-swatch="paper"] { background: #f5f0e8; } [data-swatch="card"] { background: #faf4e6; } [data-swatch="coffee"] { background: #1e1208; } [data-swatch="kraft"] { background: #b58f62; } [data-swatch="marker"] { background: #17130f; } [data-swatch="pencil"] { background: #d8452b; } [data-swatch="pencil-light"] { background: #f0745c; } [data-swatch="muted"] { background: #7a5c3a; }

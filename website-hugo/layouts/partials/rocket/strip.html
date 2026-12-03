@@ -12,6 +12,6 @@
 {{ $h = replaceRE `\s(class|aria-label)="[^"]*"` "" $h }}
 {{ $h = replaceRE `data-keep="prompt"` `class="prompt"` $h }}
 {{ $h = replaceRE `<(div|section)>` `<$1 class="stack">` $h }}
-{{ $h = replaceRE `href="/(about|faq|get-involved|speak|members|notes)/"` (printf `href="%s$1/"` .home) $h }}
+{{ $h = replaceRE `href="/(about|brand|faq|get-involved|speak|members|notes)/"` (printf `href="%s$1/"` .home) $h }}
 {{ $h = replaceRE `href="/"` (printf `href="%s"` .home) $h }}
 {{ return ($h | safeHTML) }}

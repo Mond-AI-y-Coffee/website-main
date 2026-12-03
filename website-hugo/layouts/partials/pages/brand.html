@@ -1,0 +1,78 @@
+{{/* The brand guide. One body for the live page, /new/ (through rocket/strip.html, which drops
+     classes: so the swatches are found by data-swatch) and /bh/ (where images become links).
+     Colors and fonts are the /new/ look's, from assets/rocket/rocket.css: change them there first.
+     Files are in static/images/brand/. */}}
+  <section class="about-body brand" aria-label="Brand">
+    <p>Writing about Mond(AI)y Coffee, making a flyer, or listing us somewhere? Here is the name, the look and the images. Use them to talk about the meetup or point people to it.</p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="about-body brand" aria-label="The name">
+    <h2 class="section-heading">The Name</h2>
+    <ul>
+      <li><strong>Mond(AI)y Coffee.</strong> Capital AI, in parentheses, inside the word Monday.</li>
+      <li>Where parentheses can't go, such as web addresses and handles, it is <strong>mondaiycoffee</strong>.</li>
+      <li>In our wordmark, (AI) is the only part in the accent color.</li>
+      <li>In one line: {{ `A weekly coffee meetup for those who are building with and for AI.` }}</li>
+      <li>Our saying: Community is rocket fuel.</li>
+      <li>The facts: every Monday, {{ site.Params.meeting_time }}, at {{ site.Params.venue_name }}, {{ site.Params.venue_address }}. Free, no RSVP.</li>
+    </ul>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="about-body brand" aria-label="The look">
+    <h2 class="section-heading">The Look</h2>
+    <p><img src="/images/brand/MondaiyCoffee-Social-X-Header-B-1500x500.png" alt="The Mond(AI)y Coffee banner: a paper coffee cup flying as a rocket over torn paper strips" width="1500" height="500" loading="lazy" /></p>
+    <ul>
+      <li><strong>The cup leads.</strong> It is a real photographed paper cup, painted as a rocket. Use the photo; don't redraw it.</li>
+      <li><strong>The patch is the avatar.</strong> It goes where a round profile picture goes, and stays off banners that sit beside it.</li>
+      <li><strong>Paper is the material.</strong> Torn strips, paper grain and warm brown shadows that fall down and to the right. No gradients and no pure white.</li>
+      <li><strong>One accent.</strong> Pencil red, and nothing else competing with it.</li>
+    </ul>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="about-body brand" aria-label="Colors">
+    <h2 class="section-heading">Colors</h2>
+    <ul class="brand-swatches">
+      <li><span class="brand-swatch" data-swatch="paper"></span><strong>Paper</strong> <code>#f5f0e8</code>: page background</li>
+      <li><span class="brand-swatch" data-swatch="card"></span><strong>Card</strong> <code>#faf4e6</code>: cards and boxes; our lightest color</li>
+      <li><span class="brand-swatch" data-swatch="coffee"></span><strong>Coffee</strong> <code>#1e1208</code>: dark backgrounds and headings</li>
+      <li><span class="brand-swatch" data-swatch="kraft"></span><strong>Kraft</strong> <code>#b58f62</code>: the cup sleeve; ground strips</li>
+      <li><span class="brand-swatch" data-swatch="marker"></span><strong>Marker</strong> <code>#17130f</code>: outlines and body text</li>
+      <li><span class="brand-swatch" data-swatch="pencil"></span><strong>Pencil</strong> <code>#d8452b</code>: the one accent color</li>
+      <li><span class="brand-swatch" data-swatch="pencil-light"></span><strong>Pencil on coffee</strong> <code>#f0745c</code>: the same accent on dark backgrounds</li>
+      <li><span class="brand-swatch" data-swatch="muted"></span><strong>Muted</strong> <code>#7a5c3a</code>: small, quiet text</li>
+    </ul>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="about-body brand" aria-label="Type">
+    <h2 class="section-heading">Type</h2>
+    <ul>
+      <li><strong>Cooper Black</strong> for the name and headings. It is a licensed font, so we can't hand it out; <a href="https://fonts.google.com/specimen/Caprasimo" target="_blank" rel="noopener">Caprasimo</a> is the free stand-in.</li>
+      <li><strong><a href="https://fonts.google.com/specimen/Lora" target="_blank" rel="noopener">Lora</a></strong> for reading text.</li>
+      <li><strong><a href="https://fonts.google.com/specimen/Caveat" target="_blank" rel="noopener">Caveat</a></strong>, bold, for short hand-written notes.</li>
+    </ul>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="about-body brand" aria-label="Images to download">
+    <h2 class="section-heading">Images to Download</h2>
+    <p><img class="brand-avatar" src="/images/brand/MondaiyCoffee-Social-Avatar-Patch-800x800.png" alt="The Mond(AI)y Coffee flight patch: a round embroidered badge of the cup rocket" width="160" height="160" loading="lazy" /></p>
+    <ul>
+      <li><a href="/images/brand/MondaiyCoffee-Social-X-Header-B-1500x500.png" download>X header</a> (1500×500)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Social-LinkedIn-Company-Cover-B-1128x191.png" download>LinkedIn company page cover</a> (1128×191)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Social-LinkedIn-Banner-B-1584x396.png" download>LinkedIn personal or group banner</a> (1584×396)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Social-GitHub-Social-Preview-B-1280x640.png" download>Link preview card</a> (1280×640)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Social-Wide-Banner-B-2560x800.png" download>Wide banner</a> (2560×800)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Social-Avatar-Patch-800x800.png" download>Avatar (the patch)</a> (800×800)</li>
+      <li><a href="/images/brand/MondaiyCoffee-Cup.webp" download>The cup on its own, no background</a> (600×1080)</li>
+    </ul>
+    <p>Need a size that isn't here, or something for print? Ask Adam at <a href="mailto:Adam.Gautsch@atdc.org">Adam.Gautsch@atdc.org</a>.</p>
+  </section>

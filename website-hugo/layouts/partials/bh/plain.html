@@ -15,6 +15,6 @@
     {{ $h = replaceRE (printf `<(/?)h%s\b` .) (printf `<${1}h%d` (add (int .) 1)) $h }}
   {{ end }}
 {{ end }}
-{{ $h = replaceRE `href="/(about|faq|get-involved|speak|members|notes|projects)([/"#])` `href="/bh/$1$2` $h }}
+{{ $h = replaceRE `href="/(about|brand|faq|get-involved|speak|members|notes|projects)([/"#])` `href="/bh/$1$2` $h }}
 {{ $h = replaceRE `href="/(#[^"]*)?"` `href="/bh/$1"` $h }}
 {{ return ($h | safeHTML) }}
