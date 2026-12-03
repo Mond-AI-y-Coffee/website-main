@@ -319,3 +319,12 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 .card__topic:hover { text-decoration: underline; }
 .card__topic b { font-weight: 400; color: var(--pencil); }
 .prose .log { background: none; }
+
+/* ── Speak page (issue #16): the prompt box's parts lose their classes in rocket/strip.html ── */
+.prompt > span:first-child { font-family: var(--hand); font-weight: 700; font-size: 1.15rem; color: var(--pencil); line-height: 1; }   /* the "Prompt" label */
+.prompt [role="status"] { font-size: .9rem; font-style: italic; }
+.prompt [role="status"]:empty { display: none; }   /* no gap under the button until there is something to say */
+.prompt pre:focus-visible { outline-offset: 6px; }
+/* the gold focus ring (line 32) is 2.5:1 on cream; on a page's paper body use the darker link red (5.6:1) */
+.branch__paper :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.prompt pre { scroll-margin-top: 4rem; }           /* "the prompt above" lands clear of the paper chip */
