@@ -1,9 +1,13 @@
-{{/* The meetup itself. Every other block points at it by this @id. */}}
+{{/* The meetup itself. Every other block points at it by this @id. alternateName: the ways people
+     write the name out (issue #30; "MondAAy" is how Adam says it, not a name, so it is not here).
+     sameAs: the meetup's own profiles elsewhere; only the GitHub organization exists today. */}}
 {{ return dict
   "@type" "Organization"
   "@id" (printf "%s#organization" site.BaseURL)
   "name" site.Title
+  "alternateName" (slice "Monday AI Coffee" "Mondaiy Coffee")
   "url" site.BaseURL
   "logo" ("logo.svg" | absURL)
+  "sameAs" (slice "https://github.com/Mond-AI-y-Coffee")
   "contactPoint" (dict "@type" "ContactPoint" "email" "Adam.Gautsch@atdc.org" "contactType" "organizer")
 }}
