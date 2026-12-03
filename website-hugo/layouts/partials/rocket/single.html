@@ -7,6 +7,10 @@
 {{ partial "rocket/open.html" $ctx }}
       {{ with .Params.presentation_date }}{{ with site.GetPage (printf "/notes/%s" .) }}
       <p class="nav"><a href="{{ partial "rocket/url.html" . }}">Presented {{ .Date.Format "Monday, January 2, 2006" }} →</a></p>
+      {{ end }}{{ else }}{{ if and (eq .Section "projects") (ne .Params.project_type "holiday") }}
+      <p class="nav">No Monday set for it yet.</p>
       {{ end }}{{ end }}
       <section class="stack">{{ .Content }}</section>
+      {{/* issue #29: the way on to the rest, so no pre-read is a dead end */}}
+      {{ if eq .Section "projects" }}<p class="nav"><a href="{{ partial "rocket/url.html" (site.GetPage "/projects") }}">All pre-reads →</a></p>{{ end }}
 {{ partial "rocket/close.html" $ctx }}

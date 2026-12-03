@@ -270,6 +270,7 @@
     if (!SITE) { menuHits.innerHTML = '<p>Looking…</p>'; loadSite().then(search); return; }
     pool ||= [
       ...[...menuKeys.children].map(el => ({ t: el.lastChild.textContent.trim(), sub: 'page', u: el.getAttribute('href'), el })),
+      ...(SITE.prereads || []).map(p => ({ t: p.t, sub: ['pre-read', p.s, p.w].filter(Boolean).join(' · '), u: p.u })),   // issue #29: before the Mondays, so a title they share finds the full text first
       ...SITE.mondays.map(m => ({ t: m.t, sub: [m.s, m.w].filter(Boolean).join(' · '), u: m.u, more: m.u })),
       ...SITE.people.map(m => ({ t: m.n, sub: m.w, u: m.u })),
     ].map(x => ({ ...x, hay: [x.t, x.sub, x.more].join(' ').toLowerCase() }));
@@ -329,6 +330,12 @@
       placed.push([x, y]);
       Object.assign(stars[p.u] ||= { links: [] }, { x, y, d: 5 + (stars[p.u]?.links.length ? 2.5 : 0) + rnd() * 1.5, title: p.n, sub: p.w, o: .8, href: p.u });
     });
+    // pre-reads (issue #29): a small star beside the Monday it was for, or beside its speaker while it has no Monday
+    (SITE.prereads || []).forEach((p, i) => {
+      const by = stars[p.m] || stars[p.p[0]], a = i * 2.4; if (by?.x == null) return;
+      stars[p.u] = { x: by.x + Math.cos(a) * 2.4, y: by.y + Math.sin(a) * 3, d: 3.5, title: 'pre-read · ' + p.t, sub: [p.s, p.w].filter(Boolean).join(' · '), links: [p.m, ...p.p].filter(Boolean), o: .7, href: p.u };
+      [p.m, ...p.p].forEach(q => stars[q]?.links.push(p.u));
+    });
   }
   let picked = null, lastPointer = 'mouse';
   addEventListener('pointerdown', e => lastPointer = e.pointerType, true);
@@ -363,7 +370,7 @@
     }
     h += `<img class="here" src="${BASE}img/rocket-body.webp" alt="" style="--x:${stars[here].x.toFixed(2)}%;--y:${stars[here].y.toFixed(2)}%">`;
     chart.innerHTML = h; picked = null;
-    pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday and every person has one.</p>';
+    pick.innerHTML = '<p><b>you are at the red star</b>Point at a star to see what it is. Every Monday, pre-read and person has one.</p>';
     forced = false; mapEl.showModal();
   }
   chart.addEventListener('pointerover', e => { const a = e.target.closest('.star'); if (a && e.pointerType !== 'touch') show(a.dataset.id); });

@@ -1,8 +1,9 @@
-{{/* Home › section › page, for any page but the home page. */}}
+{{/* Home › section › page, for any page but the home page. The projects section is named for what it holds,
+     its pre-reads (issue #29); its address stays /projects/. */}}
 {{ $items := slice (dict "@type" "ListItem" "position" 1 "name" "Home" "item" site.BaseURL) }}
 {{ $sectionPage := false }}{{ with .Section }}{{ $sectionPage = site.GetPage . }}{{ end }}
 {{ if $sectionPage }}
-  {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" $sectionPage.Title "item" $sectionPage.Permalink) }}
+  {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" (cond (eq $sectionPage.Section "projects") "Pre-reads" $sectionPage.Title) "item" $sectionPage.Permalink) }}
   {{ if .IsPage }}{{ $items = $items | append (dict "@type" "ListItem" "position" 3 "name" (partial "page-title.html" .) "item" .Permalink) }}{{ end }}
 {{ else }}
   {{ $items = $items | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) }}
