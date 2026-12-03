@@ -1,0 +1,9 @@
+{{/* The /bh/ address of a page. The three list pages are outputs of the home page (see hugo.toml).
+     A page with no plain copy (the check-in tool) keeps its own address. */}}
+{{ $u := .RelPermalink }}
+{{ $format := "bh" }}{{ $of := . }}
+{{ if eq .Path "/members" }}{{ $format = "bhmembers" }}{{ $of = site.Home }}
+{{ else if eq .Path "/notes" }}{{ $format = "bhnotes" }}{{ $of = site.Home }}
+{{ else if eq .Path "/projects" }}{{ $format = "bhprojects" }}{{ $of = site.Home }}{{ end }}
+{{ with $of.OutputFormats.Get $format }}{{ $u = .RelPermalink }}{{ end }}
+{{ return $u }}

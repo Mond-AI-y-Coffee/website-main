@@ -1,0 +1,11 @@
+{{/* /bh/members/: everyone. An output of the home page (see hugo.toml). */}}
+{{ $sec := site.GetPage "/members" }}
+{{ $people := where $sec.RegularPages "Title" "ne" "" }}
+{{ partial "bh/top.html" (dict "page" $sec "title" "Members") }}
+<p>{{ len $people }} people who have shown their work at {{ site.Title }}.</p>
+<ul>
+{{ range $people.ByTitle }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a>{{ with partial "bh/what.html" . }}, {{ . }}{{ end }}</li>
+{{ end }}
+</ul>
+{{ partial "bh/bottom.html" (dict "page" $sec) }}

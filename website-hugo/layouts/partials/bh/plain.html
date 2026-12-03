@@ -1,0 +1,20 @@
+{{/* HTML from the content or from a shared page body (layouts/partials/pages), made plain:
+     scripts, figures, classes and styles out; images become links; links to our pages point
+     inside /bh/. Takes html, and optional demote (true: h2 becomes h3, and so on down). */}}
+{{ $h := string .html }}
+{{ $h = replaceRE `(?s)<script\b.*?</script>` "" $h }}
+{{ $h = replaceRE `(?s)<style\b.*?</style>` "" $h }}
+{{ $h = replaceRE `(?s)<figure\b.*?</figure>` "" $h }}
+{{ $h = replaceRE `<div class="about-clearfix"></div>` "" $h }}
+{{/* Without a stylesheet a big picture runs off a phone: link to it instead. */}}
+{{ $h = replaceRE `<img\b[^>]*?\bsrc="([^"]+)"[^>]*?\balt="([^"]*)"[^>]*>` `<a href="$1">[Picture: $2]</a>` $h }}
+{{ $h = replaceRE `<img\b[^>]*?\bsrc="([^"]+)"[^>]*>` `<a href="$1">[Picture]</a>` $h }}
+{{ $h = replaceRE `\s(class|style|aria-label)="[^"]*"` "" $h }}
+{{ if .demote }}
+  {{ range slice "5" "4" "3" "2" }}
+    {{ $h = replaceRE (printf `<(/?)h%s\b` .) (printf `<${1}h%d` (add (int .) 1)) $h }}
+  {{ end }}
+{{ end }}
+{{ $h = replaceRE `href="/(about|faq|get-involved|speak|members|notes|projects)([/"#])` `href="/bh/$1$2` $h }}
+{{ $h = replaceRE `href="/(#[^"]*)?"` `href="/bh/$1"` $h }}
+{{ return ($h | safeHTML) }}

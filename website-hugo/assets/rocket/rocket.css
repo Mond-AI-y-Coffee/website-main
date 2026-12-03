@@ -328,3 +328,7 @@ button.hint:hover, button.hint:focus-visible { transform: rotate(-2deg) translat
 /* the gold focus ring (line 32) is 2.5:1 on cream; on a page's paper body use the darker link red (5.6:1) */
 .branch__paper :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 .prompt pre { scroll-margin-top: 4rem; }           /* "the prompt above" lands clear of the paper chip */
+
+/* ── issue #14 Berkshire Hathaway Mode: the footer link (merge with the issue #11 footer) ── */
+.bh-foot a { color: inherit; }
+/* ── end issue #14 ── */

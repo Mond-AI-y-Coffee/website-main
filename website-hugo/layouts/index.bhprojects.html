@@ -1,0 +1,10 @@
+{{/* /bh/projects/: every pre-read, newest first. An output of the home page (see hugo.toml). */}}
+{{ $sec := site.GetPage "/projects" }}
+{{ partial "bh/top.html" (dict "page" $sec "title" "Pre-reads") }}
+<p>What each speaker sent the room before their Monday.</p>
+<ul>
+{{ range sort $sec.RegularPages "Params.presentation_date" "desc" }}
+<li><a href="{{ partial "bh/url.html" . }}">{{ .Title }}</a>{{ with .Params.presentation_date }}, {{ (time .).Format "January 2, 2006" }}{{ end }}{{ if eq .Params.project_type "holiday" }} (no meeting){{ end }}</li>
+{{ end }}
+</ul>
+{{ partial "bh/bottom.html" (dict "page" $sec) }}

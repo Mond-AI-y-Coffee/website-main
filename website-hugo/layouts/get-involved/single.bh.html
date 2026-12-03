@@ -1,0 +1,6 @@
+{{/* Plain copy. The words are the live page's own: layouts/partials/pages/. */}}
+{{ partial "bh/top.html" (dict "page" . "title" .Title) }}
+{{ with .Params.tagline }}<p><em>{{ . }}</em></p>{{ end }}
+{{ partial "bh/page.html" . }}
+{{ if eq .Type "about" }}{{ with site.GetPage "/members" }}<p><a href="{{ partial "bh/url.html" . }}">Meet the members</a></p>{{ end }}{{ end }}
+{{ partial "bh/bottom.html" (dict "page" .) }}

@@ -1,0 +1,19 @@
+{{/* The top of every /bh/ page. Takes page (the real page this is a plain copy of) and title (the H1).
+     No stylesheet, no script, no web fonts: that is the whole point. */}}
+{{- $p := .page -}}
+{{- $doc := cond $p.IsHome (printf "%s · Berkshire Hathaway Mode" site.Title) (printf "%s · %s" .title site.Title) -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $doc }}</title>
+<meta name="description" content="{{ $p.Description | default site.Params.description }}">
+{{/* A plain duplicate of a real page: keep it out of search and point at the original. */}}
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ $p.Permalink }}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+{{ if not $p.IsHome }}<p><a href="{{ partial "bh/url.html" site.Home }}">{{ site.Title }}</a></p>{{ end }}
+<h1>{{ .title }}</h1>
