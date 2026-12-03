@@ -2,10 +2,16 @@
      ground: on the kraft ground either side of the flight patch, inside the dock, so it shows at the launch pad
              and drops away with the ground in flight.
      orbit:  at the end of the "See you Monday." section, in the page flow, so it can never cover the closing lines.
-     Styles at the end of rocket.css. The year is the build year; the weekly rebuild rolls it over. */}}
+     Styles at the end of rocket.css. The year is the build year; the weekly rebuild rolls it over.
+     Issue #19: on a phone all of this is too crowded, so it folds behind one "Credits" button. The credits are a
+     native popover (no script: the browser opens it, and closes it on Esc or a tap anywhere else, and hands focus
+     back to the button). On a wide screen the button is hidden and the popover is shown in place, as before. */}}
 {{- $home := partial "rocket/url.html" site.Home -}}
 <footer class="foot foot--{{ . }}">
-  <p class="foot__l"><img class="foot__egg" src="{{ $home }}img/egg.webp" srcset="{{ $home }}img/egg@2x.webp 2x, {{ $home }}img/egg@3x.webp 3x" width="19" height="24" alt=""><span>Lovingly incubated at <a href="https://atdc.org" target="_blank" rel="noopener">the ATDC at <abbr title="Georgia Tech">GT</abbr></a></span></p>
-  <p class="foot__r"><span>© {{ now.Year }} · <a href="https://github.com/Mond-AI-y-Coffee/website-main/blob/main/website-main/LICENSE" target="_blank" rel="noopener license">MIT License</a></span>
-    {{/* issue #14: the plain, no-CSS copy of the site at /bh/ */}}<a href="{{ partial "bh/url.html" site.Home }}">Berkshire Hathaway Mode</a></p>
+  <button class="foot__btn" type="button" popovertarget="credits-{{ . }}">Credits</button>
+  <div class="foot__card" id="credits-{{ . }}" popover>
+    <p class="foot__l"><img class="foot__egg" src="{{ $home }}img/egg.webp" srcset="{{ $home }}img/egg@2x.webp 2x, {{ $home }}img/egg@3x.webp 3x" width="19" height="24" alt=""><span>Lovingly incubated at <a href="https://atdc.org" target="_blank" rel="noopener">the ATDC at <abbr title="Georgia Tech">GT</abbr></a></span></p>
+    <p class="foot__r"><span>© {{ now.Year }} · <a href="https://github.com/Mond-AI-y-Coffee/website-main/blob/main/website-main/LICENSE" target="_blank" rel="noopener license">MIT License</a></span>
+      {{/* issue #14: the plain, no-CSS copy of the site at /bh/ */}}<a href="{{ partial "bh/url.html" site.Home }}">Berkshire Hathaway Mode</a></p>
+  </div>
 </footer>
