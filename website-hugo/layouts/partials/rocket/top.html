@@ -18,7 +18,16 @@
 {{ with resources.Get "rocket/rocket.css" | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
 </head>
 <body>
+{{/* issue #28: "js" goes on <html> before anything is drawn, so with scripts on the flight, the side trips and the
+     menu are exactly as they were. Without it, the issue #28 block at the end of rocket.css lays the page out as
+     plain paper: the home page reads top down, a side trip scrolls like any page, and the menu opens natively. */}}
+<script>document.documentElement.classList.add('js')</script>
+<a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
 </svg>
+{{/* The page's one main landmark: the main column and the page that slides in. It closes in bottom.html, before the dock.
+     No tabindex here: a focusable <main> would take focus on every click in the page and stop the keys scrolling a side
+     trip. The skip link works without one (the browser starts the next Tab from its target); rocket.js focuses it. */}}
+<main id="main">
 

@@ -215,6 +215,9 @@
     if (e.target.closest('[data-next], .rocket__body')) { nextStop(); return; }
     const copy = e.target.closest('#copy-prompt'); if (copy) { copyPrompt(copy); return; }
     const a = e.target.closest('a[href]'); if (!a) return;
+    /* issue #28: "Skip to content" moves focus into <main> without scrolling or routing (as a #link it would scroll the
+       home page to its top, which is orbit); the next Tab lands on the page open now: the pad's first link, or a side trip's "back" */
+    if (a.classList.contains('skip')) { e.preventDefault(); const m = document.getElementById('main'); m.tabIndex = -1; m.focus({ preventScroll: true }); m.addEventListener('blur', () => m.removeAttribute('tabindex'), { once: true }); return; }
     if (a.classList.contains('star') && tapSelect(a, e)) return;
     /* only ordinary clicks on this site's own pages slide; everything else is left to the browser */
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin) return;
@@ -256,6 +259,9 @@
   /* the menu: the patch opens a panel with search on top and nine places laid out like a number pad */
   const menu = document.getElementById('menu'), menuQ = document.getElementById('menu-q'), menuHits = document.getElementById('menu-hits'),
     menuKeys = document.getElementById('menu-keys'), scrim = document.getElementById('menu-scrim'), coarse = matchMedia('(pointer: coarse)');
+  /* issue #28: the page arrives with the menu as a native popover, so it opens without scripts. From here the script runs
+     it, as it always has: no popover, shut, and the patch says so. */
+  menu.removeAttribute('popover'); dockBtn.removeAttribute('popovertarget'); menu.hidden = true; dockBtn.setAttribute('aria-expanded', 'false');
   let pool = null;
   function setMenu(on) {
     if (on === !menu.hidden) return;
