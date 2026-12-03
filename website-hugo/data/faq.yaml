@@ -1,12 +1,27 @@
+# The FAQ, in order (issue #30). Drawn by layouts/partials/pages/faq.html (all three versions) and
+# written into the page data as a FAQPage by layouts/partials/seo/faq.html. Both go through
+# layouts/partials/pages/faq-answer.html.
+# An answer may hold a link inside a sentence as plain inline HTML (<a href="...">…</a>); the search data
+# gets the answer with the markup taken out. Write & as &amp;. A link to one of our pages is written as
+# its live address (/speak/): the /new/ and /bh/ copies point it at their own twin.
+# {meeting_time}, {venue_name}, {venue_address} and {venue_map} are filled in from [params] in hugo.toml
+# (a data file cannot read them itself), so the FAQ and the homepage meeting card cannot drift apart.
+# answer_link, if given, makes the whole answer one link.
+- question: "When and where is it?"
+  answer: 'Every Monday, {meeting_time}, at {venue_name}: <a href="{venue_map}">{venue_address}</a>.'
 - question: "Do I need to RSVP or register?"
   answer: "No. Just show up."
   answer_link: "/get-involved/"
 - question: "Is it free?"
   answer: "Yes, coffee and conversation are both free."
+- question: "What happens at a meeting?"
+  answer: "Every meeting is a little different. Some Mondays one person shows what they're building and the room digs in. Other Mondays are \"Pass the Aux\": an open floor where anyone can share what they're making, breaking or thinking about. Either way, you'll leave with new ideas and new contacts."
 - question: "Do I need to be a developer or AI expert to attend?"
   answer: "No, we're all just trying to figure it out these days. Come and learn!"
 - question: "Can I present my work?"
-  answer: "Come to a meeting first. See if it's something you're interested in. If you are, we can talk there."
+  answer: 'Yes. Start with a one-page pre-read: the <a href="/speak/">Speak page</a> has a prompt you paste into your own AI agent, and it takes about ten minutes. Adam reads every one and follows up. Talks usually run an hour to an hour and fifteen minutes. Not ready? Come on a Monday first; most speakers did.'
+- question: "How do you say the name?"
+  answer: "We aren't particular, but Adam likes to say MondAAy."
 - question: "What about parking?"
   answer: "Like most of Midtown, parking ain't free. There's plenty of street parking at 8:30am on a Monday. The Midtown MARTA station is also a couple blocks away."
 - question: "How long has this been going on?"

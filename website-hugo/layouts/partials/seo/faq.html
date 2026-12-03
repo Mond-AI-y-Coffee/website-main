@@ -1,6 +1,7 @@
 {{/* The FAQ as a FAQPage, from data/faq.yaml. Built as one value and written out with jsonify, so each
      question and answer is a plain JSON string: putting jsonify output inside a hand-written script
-     block made Hugo escape it a second time, and every one came out wrapped in an extra pair of quotes. */}}
+     block made Hugo escape it a second time, and every one came out wrapped in an extra pair of quotes.
+     Each answer is the plain text from pages/faq-answer.html: some hold a link, which search data does not want. */}}
 {{ $q := slice }}
-{{ range site.Data.faq }}{{ $q = $q | append (dict "@type" "Question" "name" .question "acceptedAnswer" (dict "@type" "Answer" "text" .answer)) }}{{ end }}
+{{ range site.Data.faq }}{{ $q = $q | append (dict "@type" "Question" "name" .question "acceptedAnswer" (dict "@type" "Answer" "text" (partial "pages/faq-answer.html" .).text)) }}{{ end }}
 {{ return dict "@type" "FAQPage" "mainEntity" $q }}

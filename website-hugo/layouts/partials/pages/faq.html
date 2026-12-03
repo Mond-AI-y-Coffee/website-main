@@ -3,7 +3,7 @@
     <details class="faq-item">
       <summary class="faq-question">{{ .question }}</summary>
       <p class="faq-answer">
-        {{ if .answer_link }}<a href="{{ .answer_link }}">{{ .answer }}</a>{{ else }}{{ .answer }}{{ end }}
+        {{ (partial "pages/faq-answer.html" .).html }}
       </p>
     </details>
     {{ end }}

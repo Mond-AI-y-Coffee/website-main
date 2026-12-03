@@ -4,7 +4,7 @@
 <dl>
 {{ range site.Data.faq }}
 <dt><strong>{{ .question }}</strong></dt>
-<dd>{{ if .answer_link }}{{ partial "bh/plain.html" (dict "html" (printf `<a href="%s">%s</a>` .answer_link (htmlEscape .answer))) }}{{ else }}{{ .answer }}{{ end }}</dd>
+<dd>{{ partial "bh/plain.html" (dict "html" (partial "pages/faq-answer.html" .).html) }}</dd>
 {{ end }}
 </dl>
 {{ partial "bh/bottom.html" (dict "page" .) }}
