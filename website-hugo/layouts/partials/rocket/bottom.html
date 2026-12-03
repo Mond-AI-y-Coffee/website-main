@@ -18,7 +18,7 @@
        attributes off at once and runs the menu as before, so with scripts on nothing changes. aria-expanded is set there. */}}
   <button type="button" class="dock__icon" id="dock-toggle" popovertarget="menu" aria-controls="menu" aria-label="Mission Control menu" title="Mission Control: the menu (press M)">
     <svg class="dock__plate" viewBox="-55 -12 210 144" aria-hidden="true" focusable="false"><path d="M20.6 100A58 58 0 1 1 79.4 100H147a5 5 0 0 1 5 5V124a5 5 0 0 1-5 5H-47a5 5 0 0 1-5-5V105a5 5 0 0 1 5-5Z"/></svg>
-    <img src="{{ $home }}img/patch.webp" width="224" height="224" alt="">
+    <img src="{{ $home }}img/rocket/patch.webp" width="224" height="224" alt="">
     <span class="dock__label" aria-hidden="true">Mission Control<i class="dock__chev"></i></span>
   </button>
   {{/* The menu: search on top, nine places laid out like a number pad (each tile's place is its key).
@@ -59,10 +59,10 @@
 <div class="rocket" id="rocket" aria-hidden="true">
   <div class="rocket__turn"><div class="rocket__shake">
     <div class="flames" id="flames">
-      <img src="{{ $home }}img/flame-left.webp" alt="">
-      <img src="{{ $home }}img/flame-right.webp" alt="">
+      <img src="{{ $home }}img/rocket/flame-left.webp" alt="">
+      <img src="{{ $home }}img/rocket/flame-right.webp" alt="">
     </div>
-    <img class="rocket__body" src="{{ $home }}img/rocket-body.webp" width="600" height="1080" alt="">
+    <img class="rocket__body" src="{{ $home }}img/rocket/rocket-body.webp" width="600" height="1080" alt="">
     <span class="rocket__note" id="note">on the pad</span>
   </div></div>
 </div>

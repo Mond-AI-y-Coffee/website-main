@@ -4,7 +4,7 @@
      tilted off its line, a pencil note. No script and no menu, so it works the same with JavaScript off.
      The links go to the MAIN addresses (/notes/, not /new/notes/): right before and after the swap (#33).
      Styles: the "page not found" block at the end of assets/rocket/rocket.css. */}}
-{{- $img := printf "%simg/" (partial "rocket/url.html" site.Home) -}}
+{{- $img := printf "%simg/rocket/" (partial "rocket/url.html" site.Home) -}}
 {{- $u := dict -}}
 {{- range $k := slice "notes" "members" "projects" "about" "get-involved" -}}{{ with site.GetPage (printf "/%s" $k) }}{{ $u = merge $u (dict $k .RelPermalink) }}{{ end }}{{- end -}}
 <!doctype html>

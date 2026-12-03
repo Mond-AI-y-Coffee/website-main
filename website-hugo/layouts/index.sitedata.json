@@ -1,4 +1,4 @@
-{{- /* Every page of the site, for the star map. Addresses are the /new/ ones. */ -}}
+{{- /* /site.json: every page of the site, for the star map and the menu search (rocket.js fetches it). */ -}}
 {{- $mondays := slice -}}
 {{- range (where site.RegularPages "Section" "notes").ByDate.Reverse -}}
   {{- $m := partialCached "rocket/monday.html" . .Path -}}

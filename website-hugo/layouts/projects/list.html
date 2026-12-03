@@ -1,22 +1,45 @@
-{{ define "main" }}
-
-  {{ if .Pages }}
-  <section class="notes-list" aria-label="Projects shared at Mond(AI)y Coffee">
-    <h3 class="notes-list-heading">Projects</h3>
-    {{ range sort .Pages "Params.presentation_date" "desc" }}
-    <div class="notes-list-item">
-      <a class="notes-list-date" href="{{ .RelPermalink }}">{{ (.Params.short_title | default .Title) }}</a>
-      <span class="notes-list-presenter-row">
-        <span class="notes-list-presenter">
-          {{ with .Params.presentation_date }}{{ (time .).Format "Jan 2, 2006" }}{{ end }}
-        </span>
-        <a class="notes-list-read" href="{{ .RelPermalink }}">Read Project</a>
-      </span>
-    </div>
-    {{ end }}
-  </section>
-  {{ else }}
-    <p class="notes-empty">No shared projects yet.</p>
-  {{ end }}
-
-{{ end }}
+{{/* Every pre-read (issue #29), at /projects/. Drawn like Every Monday: newest first, by year, the date in pencil on the left, but here the date
+     is a link to its Monday and the speakers link to their pages. Holiday notices are not pre-reads and stay
+     out (each is still linked from its own Monday). Pass the Aux sessions carry their date in their title; here,
+     beside the date, they show their short_title ("Pass the Aux") and read "Open session" where a speaker would be. Pre-reads with no Monday yet
+     come first, under "no date yet". */}}
+{{ $sec := . }}
+{{ $doc := printf "Pre-reads · %s" site.Title }}
+{{ partial "rocket/top.html" (dict "page" $sec "trunk" false "canonical" $sec.Permalink "title" $doc) }}
+<div class="page dir-up" id="page" inert></div>
+<div id="branches">
+{{ $all := where $sec.RegularPages ".Params.project_type" "ne" "holiday" }}
+{{ $undated := slice }}{{ $dated := slice }}
+{{/* newest first by the date string itself: sorting the pages on the param came out in two runs */}}
+{{ $days := slice }}{{ range $p := $all }}{{ with $p.Params.presentation_date }}{{ $days = $days | append (string .) }}{{ else }}{{ $undated = $undated | append $p }}{{ end }}{{ end }}
+{{ range sort ($days | uniq) "value" "desc" }}{{ $d := . }}{{ range $all }}{{ if eq (string .Params.presentation_date) $d }}{{ $dated = $dated | append . }}{{ end }}{{ end }}{{ end }}
+{{ $ctx := dict "doctitle" $doc "page" $sec "from" "mondays" "nav" "mondays" "short" "Pre-reads" "kicker" (printf "all %d pre-reads" (len $all)) "title" "Pre-reads" "byline" "What each speaker sent the room before their Monday." }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ $groups := slice }}
+      {{ with $undated }}{{ $groups = $groups | append (dict "key" "no date yet" "pages" .) }}{{ end }}
+      {{ range $dated }}{{ $y := substr .Params.presentation_date 0 4 }}
+        {{ $last := cond (gt (len $groups) 0) (index $groups (sub (len $groups) 1)) dict }}
+        {{ if eq $last.key $y }}{{ $groups = $groups | first (sub (len $groups) 1) | append (dict "key" $y "pages" ($last.pages | append .)) }}
+        {{ else }}{{ $groups = $groups | append (dict "key" $y "pages" (slice .)) }}{{ end }}
+      {{ end }}
+      {{ range $groups }}
+      <section class="stack log prereads">
+        <p class="hand kicker">{{ .key }}</p>
+        <ol>
+          {{ range .pages }}
+          {{ $by := slice }}
+          {{ range .Params.members }}{{ with site.GetPage (printf "/members/%s" .) }}{{ $by = $by | append (printf `<a href="%s">%s</a>` (partial "rocket/url.html" .) (htmlEscape .Title)) }}{{ end }}{{ end }}
+          {{ if not $by }}{{ range .Params.speakers }}{{ $by = $by | append (htmlEscape .) }}{{ end }}{{ end }}
+          {{ $monday := false }}{{ with .Params.presentation_date }}{{ $monday = site.GetPage (printf "/notes/%s" .) }}{{ end }}
+          <li>
+            {{ with $monday }}<a class="prereads__day" href="{{ partial "rocket/url.html" . }}" aria-label="{{ .Date.Format "Monday, January 2, 2006" }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time></a>
+            {{ else }}<span class="prereads__day">{{ with .Params.presentation_date }}<time datetime="{{ . }}">{{ (time .).Format "Jan 2" }}</time>{{ end }}</span>{{ end }}
+            <span><a href="{{ partial "rocket/url.html" . }}">{{ .Params.short_title | default .Title }} <b aria-hidden="true">→</b></a><small>{{ with $by }}{{ delimit . ", " " and " | safeHTML }}{{ else }}{{ if eq .Params.project_type "pass_the_aux" }}Open session{{ end }}{{ end }}</small></span>
+          </li>
+          {{ end }}
+        </ol>
+      </section>
+      {{ end }}
+{{ partial "rocket/close.html" $ctx }}
+</div>
+{{ partial "rocket/bottom.html" . }}

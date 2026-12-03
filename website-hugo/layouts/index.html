@@ -1,116 +1,90 @@
-{{ define "main" }}
+{{ define "trunk" }}
+{{ $home := partial "rocket/url.html" site.Home }}
+{{ $notes := (where site.RegularPages "Section" "notes").ByDate }}
+{{/* Same rule as the live home page: a Monday is "next" until it ends at 10:00 am Atlanta time. */}}
+{{ $next := false }}{{ $past := slice }}
+{{ range $notes }}
+  {{ if now.Before (.Date.Add (time.Duration "hour" 10)) }}{{ if not $next }}{{ $next = . }}{{ end }}{{ else }}{{ $past = $past | append . }}{{ end }}
+{{ end }}
 
-  <!-- Next Meeting — auto-pulled from the nearest upcoming notes post.
-       A meeting counts as "next" until it ends at 10:00 am Atlanta time, so the
-       homepage shows today's meeting all morning, then rolls to the following week.
-       When nothing is upcoming the card is omitted entirely, as before. -->
-  {{ $next := false }}
-  {{ range (where site.RegularPages "Section" "notes").ByDate }}
-    {{ $meetingEnd := .Date.Add (time.Duration "hour" 10) }}
-    {{ if and (not $next) (now.Before $meetingEnd) }}
-      {{ $next = . }}
-    {{ end }}
-  {{ end }}
-
-  {{ if $next }}
-  {{ $nextDateStr := $next.Date.Format "2006-01-02" }}
-  {{ $nextProjects := where (where site.RegularPages "Section" "projects") ".Params.presentation_date" $nextDateStr }}
-  {{ $nextProjects = sort $nextProjects "Params.presentation_time" "asc" }}
-
-  {{/* A holiday project ("No Meeting — Labor Day") stands in for the session.
-       It keeps its own copy and drops the logistics, since there is nothing to
-       show up to. */}}
-  {{ $holiday := false }}
-  {{ range $nextProjects }}
-    {{ if eq .Params.project_type "holiday" }}{{ $holiday = . }}{{ end }}
-  {{ end }}
-
-  <section class="meeting-card" aria-labelledby="next-meeting-label">
-    <p class="meeting-card__label" id="next-meeting-label">Next Meeting</p>
-    <p class="meeting-card__date"><a href="{{ $next.RelPermalink }}">{{ $next.Date.Format "Monday, January 2" }}</a></p>
-
-    {{ if $holiday }}
-      <p class="meeting-card__note">{{ $holiday.Title }}</p>
-      <div class="meeting-card__actions">
-        <a class="button" href="{{ $next.RelPermalink }}">See the details</a>
+  <section class="pad" id="pad">
+    <div class="foam" data-n="60"></div>
+    <div class="inner stack">
+      <h1 class="wordmark">Mond<span>(AI)</span>y Coffee</h1>
+      <p class="tagline">A weekly coffee meetup for those who are building with and for AI.</p>
+      <div class="card">
+        {{ with $next }}
+          {{ $m := partialCached "rocket/monday.html" . .Path }}
+          <span class="card__label">next up · {{ .Date.Format "Monday, January 2" }}</span>
+          <a class="card__topic" href="{{ partial "rocket/url.html" . }}">{{ $m.title }} <b aria-hidden="true">→</b></a>
+          {{ with $m.plain }}<span class="card__small">{{ . }}</span>{{ end }}
+        {{ else }}
+          <span class="card__label">every Monday</span>
+        {{ end }}
+        <span class="card__big">{{ site.Params.meeting_time }} at {{ site.Params.venue_name }}</span>
+        <span class="card__small">{{ site.Params.venue_address }}</span>
+        <span class="card__small">Free · No RSVP · All welcome</span>
       </div>
-    {{ else }}
-      <p class="meeting-card__time">{{ site.Params.meeting_time }}</p>
-
-      <div class="meeting-card__facts">
-        {{ if $nextProjects }}
-        <div class="meeting-card__fact">
-          <span class="meeting-card__term">Topic</span>
-          <p class="meeting-card__def">
-            {{ range $i, $p := $nextProjects }}{{ if $i }} &amp; {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ end }}
-          </p>
-        </div>
-
-        {{/* Speakers come from the project's member list; fall back to the
-             note's own speaker fields when a project has none. */}}
-        {{ $speakers := slice }}
-        {{ range $nextProjects }}
-          {{ range .Params.members }}
-            {{ $m := site.GetPage (printf "/members/%s" .) }}
-            {{ if $m }}{{ $speakers = $speakers | append $m }}{{ end }}
-          {{ end }}
-        {{ end }}
-        {{ if $speakers }}
-        <div class="meeting-card__fact">
-          <span class="meeting-card__term">Speaker</span>
-          <p class="meeting-card__def">
-            {{ range $i, $m := $speakers }}{{ if $i }} &amp; {{ end }}<a href="{{ $m.RelPermalink }}">{{ $m.Title }}</a>{{ with $m.Params.company }}<span class="meeting-card__company"> · {{ . }}</span>{{ end }}{{ end }}
-          </p>
-        </div>
-        {{ end }}
-        {{ else if $next.Params.speakers }}
-        <div class="meeting-card__fact">
-          <span class="meeting-card__term">Speaker</span>
-          <p class="meeting-card__def">
-            {{ range $i, $name := $next.Params.speakers }}{{ if $i }}, {{ end }}{{ if $next.Params.speaker_url }}<a href="{{ $next.Params.speaker_url }}">{{ $name }}</a>{{ else }}{{ $name }}{{ end }}{{ end }}
-            {{ with $next.Params.company }} · {{ if $next.Params.company_url }}<a href="{{ $next.Params.company_url }}" target="_blank" rel="noopener">{{ . }}</a>{{ else }}{{ . }}{{ end }}{{ end }}
-          </p>
-        </div>
-        {{ end }}
-
-        <div class="meeting-card__fact">
-          <span class="meeting-card__term">Where</span>
-          <p class="meeting-card__def">
-            {{ site.Params.venue_name }} · {{ site.Params.venue_address }}
-          </p>
-        </div>
-      </div>
-
-      <p class="meeting-card__meta">Free · No RSVP · First-timers welcome</p>
-
-      <div class="meeting-card__actions">
-        {{ $preread := false }}
-        {{ range $nextProjects }}{{ if not $preread }}{{ $preread = . }}{{ end }}{{ end }}
-        {{ if $preread }}
-        <a class="button button--primary" href="{{ $preread.RelPermalink }}">Read the pre-read</a>
-        {{ end }}
-        <a class="button" href="{{ site.Params.venue_map }}" target="_blank" rel="noopener">Get directions</a>
-      </div>
-    {{ end }}
-  </section>
-  {{ end }}
-
-  <!-- What a first-timer still needs after the card. Three blocks, three
-       columns — the old four-up grid left "Why" orphaned on its own row, and
-       "What" only repeated the tagline above it. -->
-  <section class="first-timer" aria-label="Coming for the first time">
-    <div class="first-timer__item">
-      <p class="first-timer__label">First time?</p>
-      <p>Just show up. No RSVP, no fee. Grab a coffee and find a seat.</p>
-    </div>
-    <div class="first-timer__item">
-      <p class="first-timer__label">Why</p>
-      <p>It's time to build cool things.</p>
-    </div>
-    <div class="first-timer__item">
-      <p class="first-timer__label">Ask us</p>
-      <p>Email <a href="mailto:Adam.Gautsch@atdc.org">Adam.Gautsch@atdc.org</a>, or <a href="/speak/">pitch a talk</a>.</p>
+      <button type="button" class="hand hint" data-next><span class="up">scroll up to launch ↑</span><span class="down">scroll down ↓</span></button>
     </div>
   </section>
 
+  <section class="about" id="about">
+    <div class="foam" data-n="34"></div>
+    <div class="inner stack">
+      <h2>Community is rocket fuel.</h2>
+      <p>Most of us spend the week talking to robots. On Monday morning we talk to each other, and everyone leaves going a little faster.</p>
+      <p>A speaker sends a <a href="{{ $home }}#mondays">short pre-read</a>, then brings the thing they are building and the question they are stuck on.</p>
+      <p>Some Mondays are <em>Pass the Aux</em>, an open session where anyone can share what they are working on.</p>
+      <nav class="nav" aria-label="About">
+        {{ with site.GetPage "/about" }}<a href="{{ partial "rocket/url.html" . }}">More about us →</a>{{ end }}
+        {{ with site.GetPage "/members" }}<a href="{{ partial "rocket/url.html" . }}">Meet the members →</a>{{ end }}
+      </nav>
+    </div>
+  </section>
+
+  <section class="log" id="mondays">
+    <div class="foam" data-n="16"></div>
+    <div class="inner stack">
+      <h2>Recent Mondays</h2>
+      <ol>
+        {{ range first 4 (collections.Reverse $past) }}
+        {{ $m := partialCached "rocket/monday.html" . .Path }}
+        <li><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time><span><a href="{{ partial "rocket/url.html" . }}">{{ $m.title }} <b aria-hidden="true">→</b></a><small>{{ $m.plain }}</small></span></li>
+        {{ end }}
+      </ol>
+      <p class="nav">
+        {{ with site.GetPage "/notes" }}<a href="{{ partial "rocket/url.html" . }}">All {{ len $notes }} Mondays →</a>{{ end }}
+        <button type="button" class="linkish" data-map>See them on the star map →</button>
+      </p>
+    </div>
+  </section>
+
+  <div class="atmos" aria-hidden="true">
+    <div class="stars" data-n="46" data-fade="1"></div>
+  </div>
+
+  <section class="speak dark" id="speak-teaser">
+    <div class="stars" data-n="70"></div>
+    <div class="ring" style="--d: clamp(120px, 24vw, 260px); right: -4%; bottom: -9%; --r: 40deg" aria-hidden="true"></div>
+    <div class="inner stack">
+      <h2>Bring something half finished.</h2>
+      <p>Point your own AI at the pre-read guide and your project. It reads the work, finds where it got hard, and proposes three talks. A finished pre-read earns the date.</p>
+      {{ with site.GetPage "/speak" }}<a class="btn" href="{{ partial "rocket/url.html" . }}">Speak at a Monday →</a>{{ end }}
+    </div>
+  </section>
+
+  <section class="orbit dark" id="orbit">
+    <div class="stars" data-n="110" data-sky="orion"></div>
+    <div class="ring" style="--d: clamp(70px, 12vw, 130px); right: -30px; bottom: 9%; --r: 200deg" aria-hidden="true"></div>
+    <div class="inner stack">
+      <div class="skygap" aria-hidden="true"></div>
+      {{/* the flight patch, shown once at full size: it is the same patch that opens the menu */}}
+      <img class="orbit__patch" src="{{ $home }}img/rocket/patch-large.webp" width="640" height="640" loading="lazy" alt="The Mond(AI)y Coffee flight patch: a paper-cup rocket climbing through the stars, ringed by the words Community is rocket fuel.">
+      <p class="hand" style="color: var(--gold)">you made it to orbit</p>
+      <h2>See you Monday.</h2>
+      <p>If you have any questions, you can always contact Adam Gautsch at <a href="mailto:Adam.Gautsch@atdc.org">Adam.Gautsch@atdc.org</a> or join our <a href="https://github.com/Mond-AI-y-Coffee" target="_blank" rel="noopener">GitHub community</a>.</p>
+      {{ partial "rocket/foot.html" "orbit" }}
+    </div>
+  </section>
 {{ end }}

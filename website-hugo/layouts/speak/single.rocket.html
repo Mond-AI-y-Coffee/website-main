@@ -1,7 +1,0 @@
-{{/* The words are the live page's own: layouts/partials/pages/speak.html. */}}
-{{ define "branch" }}
-{{ $ctx := dict "page" . "from" "speak-teaser" "nav" "speak" "short" "Speak" "kicker" "speak at a Monday" "title" "Bring a hard problem. Leave with three answers." }}
-{{ partial "rocket/open.html" $ctx }}
-      {{ partial "rocket/strip.html" (dict "html" (partial "pages/speak.html" .) "home" (partial "rocket/url.html" site.Home)) }}
-{{ partial "rocket/close.html" $ctx }}
-{{ end }}

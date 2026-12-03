@@ -1,47 +1,24 @@
-{{ define "main" }}
-
-{{/* Same rule as the homepage's Next Meeting: a meeting stays upcoming until it
-     ends at 10:00 am Atlanta time. Comparing calendar dates kept a Monday meeting
-     "upcoming" through the post-coffee rebuild, and then for a whole week. */}}
-{{ $upcoming := slice }}
-{{ $past := slice }}
-{{ range .Pages }}
-  {{ if now.Before (.Date.Add (time.Duration "hour" 10)) }}
-    {{ $upcoming = $upcoming | append . }}
-  {{ else }}
-    {{ $past = $past | append . }}
-  {{ end }}
-{{ end }}
-
-{{ if or $upcoming $past }}
-
-  {{ if not $upcoming }}
-  <section class="notes-list" aria-label="Upcoming meetings">
-    <h3 class="notes-list-heading">Upcoming Meetings</h3>
-    <p class="notes-empty">The next meeting hasn't been announced yet. <a href="/speak/">Want to present?</a></p>
-  </section>
-  {{ end }}
-
-  {{ if $upcoming }}
-  <section class="notes-list" aria-label="Upcoming meetings">
-    <h3 class="notes-list-heading">Upcoming Meetings</h3>
-    {{ range sort $upcoming "Date" "asc" }}
-    {{ partial "meeting-row.html" (dict "page" .) }}
-    {{ end }}
-  </section>
-  {{ end }}
-
-  {{ if $past }}
-  <section class="notes-list notes-list--previous" aria-label="Previous meetings">
-    <h3 class="notes-list-heading">Previous Meetings</h3>
-    {{ range sort $past "Date" "desc" }}
-    {{ partial "meeting-row.html" (dict "page" .) }}
-    {{ end }}
-  </section>
-  {{ end }}
-
-{{ else }}
-  <p class="notes-empty">No session notes yet. Check back after the next meeting.</p>
-{{ end }}
-
-{{ end }}
+{{/* Every Monday, at /notes/. */}}
+{{ $sec := . }}
+{{ partial "rocket/top.html" (dict "page" $sec "trunk" false "canonical" $sec.Permalink "title" (printf "Every Monday · %s" site.Title)) }}
+<div class="page dir-up" id="page" inert></div>
+<div id="branches">
+{{ $notes := (where site.RegularPages "Section" "notes").ByDate.Reverse }}
+{{ $ctx := dict "doctitle" (printf "Every Monday · %s" site.Title) "page" $sec "from" "mondays" "nav" "mondays" "short" "Mondays" "kicker" "every Monday" "title" (printf "All %d Mondays." (len $notes)) }}
+{{ partial "rocket/open.html" $ctx }}
+      {{/* issue #29: the pre-reads have a list of their own */}}
+      {{ with site.GetPage "/projects" }}<p class="nav"><a href="{{ partial "rocket/url.html" . }}">Every pre-read →</a></p>{{ end }}
+      {{ range $notes.GroupByDate "2006" }}
+      <section class="stack log">
+        <p class="hand kicker">{{ .Key }}</p>
+        <ol>
+          {{ range .Pages }}
+          {{ $m := partialCached "rocket/monday.html" . .Path }}
+          <li><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2" }}</time><span><a href="{{ partial "rocket/url.html" . }}">{{ $m.title }} <b aria-hidden="true">→</b></a><small>{{ $m.plain }}</small></span></li>
+          {{ end }}
+        </ol>
+      </section>
+      {{ end }}
+{{ partial "rocket/close.html" $ctx }}
+</div>
+{{ partial "rocket/bottom.html" . }}

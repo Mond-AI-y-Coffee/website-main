@@ -1,23 +1,18 @@
-{{ define "main" }}
-  <div id="member-filter" hidden>
-    <label for="member-search">Find a member by name</label>
-    <input id="member-search" type="search" autocomplete="off" aria-controls="member-directory" />
-    <p id="member-count" role="status" aria-live="polite"></p>
-  </div>
-  <div class="members-list" id="member-directory">
-    {{ range .Pages.ByTitle }}
-    {{ if not .Draft }}
-    <a href="{{ .RelPermalink }}" class="members-card">
-      <div class="members-card__name">{{ .Title }}</div>
-      {{ $member := . }}
-      {{ if or .Params.role .Params.company }}<div class="members-card__role">{{ .Params.role }}{{ with .Params.company }}{{ if $member.Params.role }} · {{ end }}{{ . }}{{ end }}</div>{{ end }}
-      {{ $projects := where (where site.RegularPages "Section" "projects") ".Params.members" "intersect" (slice .File.ContentBaseName) }}
-      {{ range first 1 (sort $projects "Params.presentation_date" "desc") }}<div class="members-card__location">Talk: {{ .Title }}</div>{{ end }}
-      <span class="members-card__cta">View profile →</span>
-    </a>
-    {{ end }}
-    {{ end }}
-  </div>
-{{ end }}
-
-{{ define "scripts" }}<script src="/js/member-filter.js"></script>{{ end }}
+{{/* People, at /members/. (Its other output, members/list.json, is /members/index.json for the Check In page.) */}}
+{{ $sec := . }}
+{{ partial "rocket/top.html" (dict "page" $sec "trunk" false "canonical" $sec.Permalink "title" (printf "People · %s" site.Title)) }}
+<div class="page dir-up" id="page" inert></div>
+<div id="branches">
+{{ $people := where $sec.RegularPages "Title" "ne" "" }}
+{{ $ctx := dict "doctitle" (printf "People · %s" site.Title) "page" $sec "from" "about" "nav" "members" "short" "People" "kicker" "people" "title" (printf "%d people who have shown their work." (len $people)) }}
+{{ partial "rocket/open.html" $ctx }}
+      <section class="stack">
+        <ul class="people">
+          {{ range $people.ByTitle }}
+          <li><a href="{{ partial "rocket/url.html" . }}">{{ .Title }} →</a><small>{{ partial "rocket/what.html" . }}</small></li>
+          {{ end }}
+        </ul>
+      </section>
+{{ partial "rocket/close.html" $ctx }}
+</div>
+{{ partial "rocket/bottom.html" . }}

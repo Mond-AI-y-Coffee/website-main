@@ -1,7 +1,9 @@
-{{ define "main" }}
-
-{{ partial "pages/about.html" . }}
+{{/* The words are the live page's own: layouts/partials/pages/about.html. */}}
+{{ define "branch" }}
+{{ $ctx := dict "page" . "from" "about" "nav" "about" "short" "About" "kicker" "about" "title" "The best thinking happens over a good cup of coffee." }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ partial "rocket/strip.html" (dict "html" (partial "pages/about.html" .) "home" (partial "rocket/url.html" site.Home)) }}
+      {{/* issue #28: strip.html drops the live page's member grid; the people are one link away, as on /bh/about/ */}}
+      {{ with site.GetPage "/members" }}<p class="nav"><a href="{{ partial "rocket/url.html" . }}">Meet the members →</a></p>{{ end }}
+{{ partial "rocket/close.html" $ctx }}
 {{ end }}
-
-{{/* issue #28: no members.js any more; the member list is in the page (partials/pages/about.html).
-     static/js/members.js stays published, since it is on the address list. */}}

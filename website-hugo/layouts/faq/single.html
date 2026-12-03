@@ -1,11 +1,7 @@
-{{ define "main" }}
-
-{{ partial "pages/faq.html" . }}
-{{ end }}
-
-{{ define "schema" }}
-{{/* Built in partials/seo/faq.html, which the /new/ FAQ shares. */}}
-<script type="application/ld+json">
-{{ merge (dict "@context" "https://schema.org") (partial "seo/faq.html" .) | jsonify | safeJS }}
-</script>
+{{/* The words are the live page's own: layouts/partials/pages/faq.html. */}}
+{{ define "branch" }}
+{{ $ctx := dict "page" . "from" "pad" "nav" "faq" "short" "FAQ" "kicker" "questions" "title" "Before your first Monday." }}
+{{ partial "rocket/open.html" $ctx }}
+      {{ partial "rocket/strip.html" (dict "html" (partial "pages/faq.html" .) "home" (partial "rocket/url.html" site.Home)) }}
+{{ partial "rocket/close.html" $ctx }}
 {{ end }}
