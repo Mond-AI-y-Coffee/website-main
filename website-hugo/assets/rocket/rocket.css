@@ -714,3 +714,19 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
   .lost__note { top: calc(6% + 1.9 * clamp(170px, calc(170px + (100vw - 1600px) * .09), 255px)); }   /* under the cup, as it was beside the smaller one */
 }
 /* ── end of wide screens 3 ── */
+
+/* ── Wide screens 4 (issue #41): shorter torn bands on short, wide screens ───────────────────────
+   On a side trip the night sky and the torn bands under it were about a screen tall on a 1080px-high screen, so
+   About showed its headline and nothing else. From 1600px wide they take their height from the screen's height
+   instead: less sky above the headline, and the four torn bands in a strip about a fifth of the screen tall. Every
+   band and every torn edge is still there, only closer together. About's photo, which came before the first line,
+   stands beside the text on a screen this wide, so the words come first. */
+@media (min-width: 1600px) {
+  .branch__sky .inner { padding-top: clamp(2.5rem, 6vh, 5rem); padding-bottom: 1.5rem; }
+  .branch__sky .skygap { height: clamp(3rem, 9vh, 8rem); }
+  .branch__fade { height: clamp(190px, 20vh, 300px); min-height: 0; }
+  .prose section:has(> figure.photo) { display: block; }
+  .prose section:has(> figure.photo) > * + * { margin-top: 1.1rem; }
+  .prose figure.photo { float: right; width: min(30rem, 100% - 34rem - 3rem); margin: .4rem 0 1.5rem 3rem; }
+}
+/* ── end of wide screens 4 ── */
