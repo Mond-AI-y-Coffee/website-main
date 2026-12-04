@@ -730,21 +730,3 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
   .prose figure.photo { float: right; width: min(30rem, 100% - 34rem - 3rem); margin: .4rem 0 1.5rem 3rem; }
 }
 /* ── end of wide screens 4 ── */
-
-/* ── Wide screens 5 (issue #42): the patch clears the words ──────────────────────────────────────
-   In flight the patch sat at the bottom centre, and from 1024px up the reading column runs through the centre, so
-   the patch covered a line of text as it scrolled past. Now, once the ground drops away, the patch slides along the
-   bottom to the far end of the cup's lane (the screen's right margin; from 1600px, the frame's right edge), where no
-   text ever runs: the words always stop short of the cup's lane. It slides back to the centre when you land.
-   The menu then opens above it, at that end. On a phone it stays in the middle, as before. */
-@media (min-width: 1024px) {
-  .dock { --fly-x: calc(50% - 8px - var(--patch) * .36); }   /* from the centre to the right margin, less a little room for a scrollbar */
-  .dock__icon { left: 0; transition: transform .4s cubic-bezier(.5, 0, .2, 1), left .4s cubic-bezier(.5, 0, .2, 1); }
-  .dock.is-min .dock__icon { left: var(--fly-x); }
-  .dock.is-min .menu { left: auto; right: calc(var(--gutter-r) + 8px); translate: none; transform-origin: 100% 100%; }
-}
-@media (min-width: 1600px) {
-  .dock { padding-left: var(--frame-l); padding-right: var(--frame-l); }   /* the dock's own margins are the frame's, so its centre stays the screen's */
-  .dock.is-min .menu { right: calc(var(--frame-l) + 8px); }
-}
-/* ── end of wide screens 5 ── */
