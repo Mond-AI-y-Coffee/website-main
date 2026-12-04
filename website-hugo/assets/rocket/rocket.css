@@ -684,3 +684,16 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
   .lost__main { padding-left: 0; }
 }
 /* ── end of wide screens 1 ── */
+
+/* ── Wide screens 2 (issue #39): type that grows with the screen, to a cap ───────────────────────
+   From 1600px the root size grows from 18px to 20px (reached at 2400px), so the body text, the card, the spacing
+   (all in rem) and the reading column (34rem, about 66 characters a line at any size) grow with it. The display type
+   grows faster: the title from 67px to 104px, the headings of the sections and the side trips from 54px to 80px. Each
+   formula equals the old size at exactly 1600px, so nothing jumps where it starts. */
+@media (min-width: 1600px) {
+  html { font-size: clamp(18px, calc(14px + .25vw), 20px); }
+  .wordmark { font-size: clamp(3.7rem, calc(3.85vw + 5px), 104px); }   /* 66.6px at 1600, 104px from about 2570 */
+  h2, .branch__sky h1 { font-size: clamp(54px, calc(2.71vw + 10.7px), 80px); }   /* 54px at 1600, 80px from 2560 */
+  .lost h1 { font-size: clamp(4rem, calc(2.71vw + 28.7px), 100px); }   /* the 404 headline was a size bigger than a side trip's: it stays so */
+}
+/* ── end of wide screens 2 ── */
