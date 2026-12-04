@@ -657,3 +657,30 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
 .checkin-page::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--kraft); }   /* the rough filter frays the bottom edge: a plain band under it, as on the 404 page */
 @media (prefers-reduced-motion: reduce) { .checkin__btn, .checkin__toast { transition: none; } }   /* the flash is a fade, not motion: it stays */
 /* ── end of the Check In block ── */
+
+/* ── Wide screens 1 (issue #38): one centred frame ───────────────────────────────────────────────
+   Up to laptop width the page is as it was. From 1600px wide, the words keep to one centred frame (at most 1600px
+   across, and never nearer the edge than the pad's old 8vw/160px margin), so the title, the meeting card and every
+   section after them start from the same left edge, and the eye does not jump sideways between the first screen and
+   the next. The cup's lane is the right-hand end of that frame (the cup keeps its own rules, issue #40 below); the
+   bubbles, the stars and the torn bands still run the full width, as scenery.
+   --frame-l is the frame's left margin. It is written with 100%, so each rule that uses it measures from its own box:
+   a section, a side trip, the screen for the fixed cup. That keeps the frame clear of a scrollbar where there is one. */
+@media (min-width: 1600px) {
+  :root {
+    --frame: min(1600px, 100% - 2 * min(8vw, 160px));
+    --frame-l: calc((100% - var(--frame)) / 2);
+  }
+  /* every section of the home page and every side trip: from the frame's left edge, clear of the cup's lane on the right */
+  [data-side="right"] .inner { max-width: none; margin-left: 0; padding-left: var(--frame-l); padding-right: calc(var(--frame-l) + var(--lane)); }
+  /* the launch pad: the title and the card start on the same edge (the right side is kept clear of the cup by the script, as before) */
+  .dir-up .pad .inner { padding-left: var(--frame-l); }
+  /* the list of Mondays is not a paragraph, so it is held to the width it had before, where a line still reads */
+  .log ol { max-width: 46rem; }
+  /* the kraft ground's two footer lines line up with the frame too */
+  .foot--ground { padding-left: var(--frame-l); padding-right: var(--frame-l); }
+  /* page not found: the same frame. The words on the left edge of it, the drifting cup at its right end */
+  .lost { padding-left: var(--frame-l); padding-right: var(--frame-l); }
+  .lost__main { padding-left: 0; }
+}
+/* ── end of wide screens 1 ── */
