@@ -697,3 +697,20 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
   .lost h1 { font-size: clamp(4rem, calc(2.71vw + 28.7px), 100px); }   /* the 404 headline was a size bigger than a side trip's: it stays so */
 }
 /* ── end of wide screens 2 ── */
+
+/* ── Wide screens 3 (issue #40): a bigger cup, at the frame ──────────────────────────────────────
+   The cup is the hero, so on a wide screen it grows: from 230px across in flight at 1600px to 345px (half as big
+   again) at 2560px and over. On the pad the script still stands it up to 1.7 times that, as tall as the screen allows,
+   so it reaches 586px across on a 1440px-high screen. Its lane is now the right-hand end of the frame (issue #38), with
+   a narrower margin round it, so the cup stands beside the words instead of out at the screen's edge. All of this is
+   CSS: the script reads the cup's width and its distance from the right from the page, as it always has. */
+@media (min-width: 1600px) {
+  :root {
+    --rw: clamp(230px, calc(230px + (100vw - 1600px) * .12), 345px);
+    --lane: calc(var(--rw) + 48px);
+  }
+  [data-side="right"] .rocket { right: calc(var(--frame-l) + (var(--lane) - var(--rw)) / 2); }
+  .lost__cup { width: clamp(170px, calc(170px + (100vw - 1600px) * .09), 255px); }
+  .lost__note { top: calc(6% + 1.9 * clamp(170px, calc(170px + (100vw - 1600px) * .09), 255px)); }   /* under the cup, as it was beside the smaller one */
+}
+/* ── end of wide screens 3 ── */
