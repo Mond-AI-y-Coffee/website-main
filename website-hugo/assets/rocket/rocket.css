@@ -36,7 +36,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--paper); font-size: 18px; scrollbar-gutter: stable; scroll-behavior: smooth; }
+html { background: var(--paper); font-size: 18px; scroll-behavior: smooth; }
 html.away { overflow: hidden; }
 body { margin: 0; background: var(--fibre), var(--paper); color: var(--coffee); font-family: var(--body); line-height: 1.6; overflow-x: clip; }
 a { color: var(--link); text-underline-offset: 3px; }
@@ -730,3 +730,18 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
   .prose figure.photo { float: right; width: min(30rem, 100% - 34rem - 3rem); margin: .4rem 0 1.5rem 3rem; }
 }
 /* ── end of wide screens 4 ── */
+
+/* Keep photo recaps full width for the existing floated pictures. */
+@media (min-width: 1920px) {
+  .meeting:has(> section:first-child:not(.gist) + .gist:last-child):not(:has(figure.photo)) {
+    display: grid;
+    grid-template-columns: minmax(0, 34rem) minmax(0, 22rem);
+    gap: 3rem;
+    align-items: start;
+  }
+  .meeting:has(> section:first-child:not(.gist) + .gist:last-child):not(:has(figure.photo)) > .gist {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
