@@ -6,6 +6,7 @@
 {{ $ctx := dict "page" . "from" "mondays" "nav" "mondays" "short" (.Date.Format "Jan 2") "kicker" (.Date.Format "Monday, January 2, 2006") "title" $m.title "byline" $byline }}
 {{ partial "rocket/open.html" $ctx }}
       {{ $any := false }}
+      <div class="meeting stack">
       {{ if partial "has-recap.html" . }}{{ $any = true }}
       <section class="stack">
         <p class="hand kicker">from the day</p>
@@ -24,5 +25,6 @@
       </section>
       {{ end }}{{ end }}
       {{ if not $any }}<section class="stack"><p>Nothing was written up for this Monday.</p></section>{{ end }}
+      </div>
 {{ partial "rocket/close.html" $ctx }}
 {{ end }}
