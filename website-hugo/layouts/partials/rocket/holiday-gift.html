@@ -1,0 +1,17 @@
+<button type="button" aria-label="Unwrap a holiday surprise" title="Unwrap me!" aria-haspopup="dialog"
+  style="display:block;background:none;border:none;padding:6px;cursor:pointer;transform:rotate(-6deg)"
+  onclick="const box=this.nextElementSibling; box.showModal(); box.querySelector('iframe').src='/holiday-run/game.html'">
+  <svg width="60" height="57" viewBox="0 0 66 60" aria-hidden="true" stroke="#201e26" stroke-width="3" stroke-linejoin="round">
+    <path fill="#ffce47" d="M32 20Q6 18 15 6Q24 -2 32 20Q39 -3 50 6Q59 17 32 20Z"/>
+    <path fill="#f65b50" d="M10 23L56 22L55 55L12 56Z"/>
+    <path fill="#ff7764" d="M6 17L60 16L60 29L7 30Z"/>
+    <path fill="#ffce47" d="M26 17L37 16L38 55L27 56Z"/>
+  </svg>
+</button>
+<dialog aria-label="Dog Hog Holiday Run" onclose="this.querySelector('iframe').removeAttribute('src')"
+  style="margin:auto;padding:0;border:0;background:transparent;width:min(900px,100vw);max-width:100vw;max-height:100dvh;color:white">
+  <form method="dialog" style="text-align:right;margin:0 12px">
+    <button style="background:#fff8dd;color:#201e26;padding:7px 14px;border:2px solid;border-radius:20px;cursor:pointer">Close ×</button>
+  </form>
+  <iframe title="Dog Hog Holiday Run by Murphy" style="display:block;border:none;width:100%;height:min(770px,calc(100dvh - 50px))"></iframe>
+</dialog>

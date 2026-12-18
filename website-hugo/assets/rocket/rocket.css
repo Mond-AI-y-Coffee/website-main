@@ -745,3 +745,4 @@ html:not(.js) .menu__keys :is(a, button) { padding-top: .4rem; }   /* no key num
     border-top: 0;
   }
 }
+dialog:has(iframe[title="Dog Hog Holiday Run by Murphy"])::backdrop { background: rgb(18 16 31 / 86%); }
