@@ -15,6 +15,9 @@
           <span>ATDC · <a href="https://maps.google.com/?q=75+5th+St+NW+Suite+2230+Atlanta+GA+30308" target="_blank" rel="noopener">75 5th St NW, Suite 2230, Atlanta, GA 30308</a></span>
         </div>
       </div>
+      {{ with site.Home.OutputFormats.Get "mondays" }}
+      <p>To see who is speaking each week in your own calendar, <a href="{{ replaceRE `^https?:` `webcal:` .Permalink | safeURL }}">subscribe to the Mondays calendar</a>. In Google Calendar or Outlook on the web, add a calendar "from URL" or "from web" and paste <a href="{{ .RelPermalink }}">{{ .Permalink }}</a>. Each speaker shows up once they are posted.</p>
+      {{ end }}
     </section>
 
     <hr class="rule" />

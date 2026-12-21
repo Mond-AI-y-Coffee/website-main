@@ -32,4 +32,5 @@
 - RSS, Mondays and pre-reads: {{ $u }}index.xml
 - RSS, Mondays: {{ $u }}notes/index.xml
 - RSS, pre-reads: {{ $u }}projects/index.xml
+- Calendar (iCalendar), every Monday with its speaker and topic, to subscribe to: {{ $u }}calendar.ics
 - Members JSON: {{ $u }}members/index.json

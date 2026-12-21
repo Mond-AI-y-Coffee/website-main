@@ -12,6 +12,8 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
   image       = "images/mondaiycoffee-share.jpg"   # 1200x630 share card; remake with build-share-image.py
   # Standing logistics, so the homepage meeting card and the schema block agree.
   meeting_time  = "8:30 – 10:00 am"
+  meeting_start = "08:30"   # the same hours as meeting_time, 24-hour Atlanta time, for /calendar.ics
+  meeting_end   = "10:00"
   venue_name    = "ATDC"
   venue_address = "75 5th St NW, Suite 2230, Atlanta"
   venue_map     = "https://maps.google.com/?q=75+5th+St+NW+Suite+2230+Atlanta+GA+30308"
@@ -30,6 +32,12 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
 [outputFormats.sitedata]            # /site.json: every page, for the star map and the menu search
   mediaType      = "application/json"
   baseName       = "site"
+  notAlternative = true
+
+[outputFormats.mondays]             # /calendar.ics: the Mondays as a calendar to subscribe to
+  mediaType      = "text/calendar"  # (layouts/index.mondays.ics); linked from Get involved
+  baseName       = "calendar"
+  isPlainText    = true
   notAlternative = true
 
 # ── Berkshire Hathaway Mode (issue #14) ─────────────────────────────────────────────────
@@ -70,5 +78,5 @@ enableGitInfo = true   # issue #32: each page's "last changed" (sitemap lastmod)
   notAlternative = true
 
 [outputs]
-  home = ["html", "rss", "sitedata", "bh", "bhmembers", "bhnotes", "bhprojects"]
+  home = ["html", "rss", "sitedata", "mondays", "bh", "bhmembers", "bhnotes", "bhprojects"]
   page = ["html", "bh"]

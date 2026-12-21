@@ -1,0 +1,7 @@
+{{/* A string as iCalendar TEXT (RFC 5545 3.3.11): backslash, semicolon and comma escaped, a line
+     break written as \n. Used by layouts/index.mondays.ics. */}}
+{{ $s := replace (string .) `\` `\\` }}
+{{ $s = replace $s ";" `\;` }}
+{{ $s = replace $s "," `\,` }}
+{{ $s = replaceRE `\r?\n` `\n` $s }}
+{{ return $s }}

@@ -1,0 +1,46 @@
+{{- /* /calendar.ics: the Mondays as a calendar anyone can subscribe to (Outlook, Google, Apple).
+       One event per Monday that has a page under /notes/, past and upcoming, named for who is
+       speaking and on what (rocket/monday.html, the same source as the pages). Left out: a Monday
+       called off for a holiday, so no event sits on a day nobody meets. A Monday with no page yet
+       is not in the feed either; it appears when its speaker is posted.
+       Times come from params.meeting_start / meeting_end (Atlanta time) and are written in UTC, so
+       no timezone block is needed and daylight saving is Hugo's job. Lines end CRLF as the format
+       asks. Long lines are not folded; the big calendar apps read them as they are.
+       The address is on the deploy's must-keep-answering list (scripts/site-addresses.txt):
+       people's calendars poll it for good. */ -}}
+{{- $off := "https://schema.org/EventCancelled" -}}
+{{- $stamp := now.UTC.Format "20060102T150405Z" -}}
+{{- $where := printf "%s, %s" site.Params.venue_name site.Params.venue_address -}}
+{{- $L := slice "BEGIN:VCALENDAR" "VERSION:2.0" "PRODID:-//Mond(AI)y Coffee//mondaiycoffee.com//EN" "CALSCALE:GREGORIAN" "METHOD:PUBLISH" -}}
+{{- $L = $L | append (printf "X-WR-CALNAME:%s" site.Title) -}}
+{{- $L = $L | append (printf "X-WR-CALDESC:%s" (partial "ics/text.html" "Who is speaking at Atlanta's weekly AI meetup. Mondays at ATDC in Midtown. Free, no RSVP.")) -}}
+{{- $L = $L | append "X-WR-TIMEZONE:America/New_York" "REFRESH-INTERVAL;VALUE=DURATION:PT12H" "X-PUBLISHED-TTL:PT12H" -}}
+{{- range sort (where site.RegularPages "Section" "notes") "Date" "asc" -}}
+  {{- if ne (partial "seo/status.html" .) $off -}}
+    {{- $m := partialCached "rocket/monday.html" . .Path -}}
+    {{- $day := .Date.Format "2006-01-02" -}}
+    {{- $start := time.AsTime (printf "%sT%s:00" $day site.Params.meeting_start) "America/New_York" -}}
+    {{- $end := time.AsTime (printf "%sT%s:00" $day site.Params.meeting_end) "America/New_York" -}}
+    {{- $topic := cond (eq $m.title "Meeting notes") "" $m.title -}}
+    {{- $who := cond (in (slice "Open session" "No meeting") $m.plain) "" $m.plain -}}
+    {{- $what := "" -}}
+    {{- /* names left off when the topic already says them ("Co-hosted by …") */ -}}
+    {{- if and $who $topic (not (strings.Contains $topic (index (split $who ", ") 0))) -}}{{- $what = printf "%s on \"%s\"" $who $topic -}}
+    {{- else if $topic -}}{{- $what = $topic -}}
+    {{- else -}}{{- $what = $who -}}{{- end -}}
+    {{- $summary := cond (ne $what "") (printf "%s: %s" site.Title $what) site.Title -}}
+    {{- $about := printf "%s\n\nPre-read and notes: %s" (partial "seo/describe.html" .) .Permalink -}}
+    {{- $L = $L | append "BEGIN:VEVENT" -}}
+    {{- $L = $L | append (printf "UID:monday-%s@mondaiycoffee.com" $day) -}}
+    {{- $L = $L | append (printf "DTSTAMP:%s" $stamp) -}}
+    {{- $L = $L | append (printf "DTSTART:%s" ($start.UTC.Format "20060102T150405Z")) -}}
+    {{- $L = $L | append (printf "DTEND:%s" ($end.UTC.Format "20060102T150405Z")) -}}
+    {{- $L = $L | append (printf "SUMMARY:%s" (partial "ics/text.html" $summary)) -}}
+    {{- $L = $L | append (printf "LOCATION:%s" (partial "ics/text.html" $where)) -}}
+    {{- $L = $L | append (printf "DESCRIPTION:%s" (partial "ics/text.html" $about)) -}}
+    {{- $L = $L | append (printf "URL:%s" .Permalink) -}}
+    {{- $L = $L | append "STATUS:CONFIRMED" "TRANSP:OPAQUE" "END:VEVENT" -}}
+  {{- end -}}
+{{- end -}}
+{{- $L = $L | append "END:VCALENDAR" -}}
+{{- delimit $L "\r\n" }}{{ "\r\n" -}}

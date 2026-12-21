@@ -16,6 +16,7 @@
 /about.html
 /about/
 /brand/
+/calendar.ics
 /checkin/
 /faq.html
 /faq/
