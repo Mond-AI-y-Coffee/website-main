@@ -5,7 +5,7 @@
        is not in the feed either; it appears when its speaker is posted.
        Times come from params.meeting_start / meeting_end (Atlanta time) and are written in UTC, so
        no timezone block is needed and daylight saving is Hugo's job. Lines end CRLF as the format
-       asks. Long lines are not folded; the big calendar apps read them as they are.
+       asks, and long lines are folded at 75 octets (ics/fold.html).
        The address is on the deploy's must-keep-answering list (scripts/site-addresses.txt):
        people's calendars poll it for good. */ -}}
 {{- $off := "https://schema.org/EventCancelled" -}}
@@ -43,4 +43,6 @@
   {{- end -}}
 {{- end -}}
 {{- $L = $L | append "END:VCALENDAR" -}}
-{{- delimit $L "\r\n" }}{{ "\r\n" -}}
+{{- $F := slice -}}
+{{- range $L -}}{{- $F = $F | append (partial "ics/fold.html" .) -}}{{- end -}}
+{{- delimit $F "\r\n" }}{{ "\r\n" -}}

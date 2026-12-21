@@ -1,0 +1,18 @@
+{{/* One iCalendar content line, folded (RFC 5545 3.1): no line longer than 75 octets, each
+     continuation starting with a space, never splitting a character. Outlook's subscribe-from-web
+     is strict about this. Returns the pieces; layouts/index.mondays.ics joins everything with CRLF. */}}
+{{ $rest := string . }}
+{{ $out := slice }}
+{{ $limit := 75 }}
+{{ range seq 40 }}
+  {{ if gt (len $rest) $limit }}
+    {{ $n := 0 }}
+    {{ range seq 75 -1 18 }}{{ if and (not $n) (le (len (substr $rest 0 .)) $limit) }}{{ $n = . }}{{ end }}{{ end }}
+    {{ $piece := substr $rest 0 $n }}
+    {{ $out = $out | append (cond (eq $limit 75) $piece (printf " %s" $piece)) }}
+    {{ $rest = substr $rest $n }}
+    {{ $limit = 74 }}
+  {{ end }}
+{{ end }}
+{{ $out = $out | append (cond (eq $limit 75) $rest (printf " %s" $rest)) }}
+{{ return $out }}
